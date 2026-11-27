@@ -4,69 +4,78 @@
 
 @layer base {
   /* -------------------------------------------------------------------------
-     QWENTON ALL-ROUNDER 3-COLOUR DESIGN SYSTEM & SOFT CLAYMORPHISM
-     Reference: Blueprint Section 02 (18 November 2026)
-     Strict Palette: Warm Ivory (#F4F0E8), Muted Sage (#8FA99A), Dusty Plum (#80627D)
-     - Typography uses Darkest Plum (#3C2A3A) exceeding WCAG AAA (11.66:1 on Ivory)
-     - Shallow claymorphic dual shadows using plum/sage undertones
-     - Soft ivory borders (#DED8CD) and 12-18px radii
+     QWENTON PAPER + COBALT DESIGN SYSTEM
+     Synthesized from qwenton-ui (Theme B: Paper + Cobalt) & unslop tokens
+     - Base canvas: #F7F8FC (crisp blueprint paper)
+     - Raised card: #FFFFFF (hairline border rgba(34, 40, 58, 0.09))
+     - Slate ink (Zero #000000): #22283A primary, #4E566E secondary, #6B738C muted
+     - Primary accent: #2B59FF (Cobalt), deep hover #1E44D6
+     - Semantic status: Forest Sage (#1F6B4E / #EAF3EF) & Signal Amber/Red restrained
      ------------------------------------------------------------------------- */
   :root,
   .dark {
-    /* 1. Base Canvas & Surfaces: Warm Ivory Family */
-    --canvas-cream: #F4F0E8;                      /* Warm Ivory Main Canvas */
-    --surface-white: #FCFAF6;                     /* Raised Warm Ivory Card Surface */
-    --surface-pure: #FFFFFF;                      /* Pristine Pure Light Surface */
-    --surface-inset: #EDE8DE;                     /* Recessed Warm Ivory Well */
-    --surface-panel: #FAF7F2;                     /* Soft Warm Ivory Sub-panel */
-    --surface-dark: #3C2A3A;                      /* Darkest Plum Contrast Surface */
-    --border-subtle: #DED8CD;                     /* Soft Warm Ivory Hairline Border */
-    --border-strong: #C8BEAC;                     /* Defined Warm Ivory Boundary */
+    /* 1. Paper Canvas & Neutral Surfaces */
+    --canvas-cream: #F7F8FC;
+    --surface-white: #FFFFFF;
+    --surface-pure: #FFFFFF;
+    --surface-inset: #EEF1F7;
+    --surface-panel: #F2F4FA;
+    --surface-dark: #22283A;
+    --border-subtle: rgba(34, 40, 58, 0.09);
+    --border-strong: rgba(34, 40, 58, 0.16);
 
-    /* 2. Typography: Darkest Plum & Muted Plum */
-    --ink: #3C2A3A;                               /* Darkest Plum (11.66:1 contrast on #F4F0E8, WCAG AAA) */
-    --ink-muted: #644C61;                         /* Muted Plum Body/Subtext (6.72:1 contrast, WCAG AA/AAA) */
-    --ink-light: #8C7789;                         /* Subtle Plum Metadata (>4.0:1 contrast) */
+    /* 2. Slate Ink Typography (Three roles, Zero black) */
+    --ink: #22283A;
+    --ink-muted: #4E566E;
+    --ink-light: #6B738C;
 
-    /* 3. Primary Actions: Dusty Plum Family */
-    --brand-primary: #80627D;                     /* Dusty Plum Brand Primary (4.66:1 contrast) */
-    --brand-primary-deep: #5E445B;                /* Deep Plum High-Contrast Emphasis (7.53:1, WCAG AAA) */
-    --brand-primary-light: #F5EFF4;               /* Light Plum Tint */
-    --brand-primary-glow: rgba(94, 68, 91, 0.16); /* Plum Ambient Glow */
-    --brand-hover: #6E526B;                       /* Dusty Plum Hover */
-    --brand-active: #5E445B;                      /* Dusty Plum Active */
-    --brand-soft: #F5EFF4;                        /* Plum Soft Background */
-    --brand-border: #C4B5C1;                      /* Plum Subtle Border */
+    /* 3. Primary Accent: Cobalt */
+    --brand-primary: #2B59FF;
+    --brand-primary-deep: #1E44D6;
+    --brand-primary-light: #EEF2FF;
+    --brand-primary-glow: rgba(43, 89, 255, 0.10);
+    --brand-hover: #1E44D6;
+    --brand-active: #1838B5;
+    --brand-soft: #EEF2FF;
+    --brand-border: rgba(43, 89, 255, 0.24);
 
-    /* 4. Secondary Surfaces & Active States: Muted Sage Family */
-    --sage-base: #8FA99A;                         /* Muted Sage Base Accent */
-    --sage-deep: #587363;                         /* Deep Sage (4.56:1 contrast, WCAG AA) */
-    --sage-dark: #3A5245;                         /* Dark Sage Text/Icon (7.47:1 contrast, WCAG AAA) */
-    --sage-light: #EAF0EC;                        /* Soft Sage Tint / Active State Background */
-    --sage-border: #B9C9C0;                       /* Subtle Sage Hairline Border */
-    --sage-hover: #7E9A8B;                        /* Sage Hover Accent */
-    --sage-active: #6A8777;                       /* Sage Active Accent */
+    /* 4. Semantic Verified / Positive Ramp (Muted Forest Sage) */
+    --sage-base: #3D8B68;
+    --sage-deep: #24684B;
+    --sage-dark: #1B523A;
+    --sage-light: #EAF4EF;
+    --sage-border: rgba(36, 104, 75, 0.22);
+    --sage-hover: #2E7858;
+    --sage-active: #24684B;
 
-    /* 5. Functional Component Mappings (Derived from 3 Brand Colours Only) */
-    --coral-approval: #80627D;                    /* Approval Gate: Dusty Plum Action */
-    --coral-approval-hover: #5E445B;              /* Approval Gate Hover */
-    --coral-approval-bg: #F5EFF4;                 /* Approval Gate Tint */
+    /* 5. Semantic State Mappings */
+    --coral-approval: #2B59FF;
+    --coral-approval-hover: #1E44D6;
+    --coral-approval-bg: #EEF2FF;
 
-    --approval-amber: #587363;                    /* Approval Checkpoint: Deep Sage */
-    --approval-amber-bg: #EAF0EC;                 /* Approval Checkpoint Tint */
+    --approval-amber: #8E5B12;
+    --approval-amber-bg: #FAF3E6;
 
-    --success: #3A5245;                           /* Success: Dark Sage (7.47:1 WCAG AAA) */
-    --success-bg: #EAF0EC;                        /* Success Tint: Soft Sage */
+    --success: #1B523A;
+    --success-bg: #EAF4EF;
 
-    --danger: #5E445B;                            /* Danger/Alert: Deep Plum (7.53:1 WCAG AAA) */
-    --danger-bg: #F5EFF4;                         /* Danger Tint: Soft Plum */
+    --danger: #9B2C2C;
+    --danger-bg: #FDF2F2;
 
-    /* 6. Soft Claymorphic Dual Shadows (Tinted with Plum/Sage undertones) */
-    --shadow-clay-card: 0 4px 18px -2px rgba(60, 42, 58, 0.07), 0 0 0 1px rgba(60, 42, 58, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-    --shadow-clay-card-hover: 0 12px 28px -4px rgba(94, 68, 91, 0.14), 0 0 0 1px rgba(128, 98, 125, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.95);
-    --shadow-clay-button: 0 4px 14px -1px rgba(94, 68, 91, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    --shadow-clay-button-subtle: 0 2px 6px -1px rgba(60, 42, 58, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    --shadow-clay-inset: inset 0 2px 5px rgba(60, 42, 58, 0.06), inset 0 0 0 1px rgba(60, 42, 58, 0.04);
+    /* 6. Quiet Neutral Depth (No colored glows) */
+    --shadow-clay-card: 0 1px 2px rgba(34, 40, 58, 0.04), 0 4px 12px rgba(34, 40, 58, 0.03);
+    --shadow-clay-card-hover: 0 4px 16px rgba(34, 40, 58, 0.06);
+    --shadow-clay-button: 0 1px 2px rgba(34, 40, 58, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --shadow-clay-button-subtle: 0 1px 2px rgba(34, 40, 58, 0.05);
+    --shadow-clay-inset: inset 0 1px 2px rgba(34, 40, 58, 0.04);
+
+    /* 7. Fluid Typography Scale (qwenton-ui & unslop tokens) */
+    --text-xs: clamp(0.72rem, 0.69rem + 0.1vw, 0.78rem);
+    --text-sm: clamp(0.84rem, 0.81rem + 0.12vw, 0.90rem);
+    --text-base: clamp(0.95rem, 0.92rem + 0.18vw, 1.05rem);
+    --text-lg: clamp(1.12rem, 1.04rem + 0.32vw, 1.28rem);
+    --text-xl: clamp(1.5rem, 1.28rem + 0.9vw, 2.25rem);
+    --text-display: clamp(2.35rem, 1.85rem + 2.2vw, 3.75rem);
   }
 
   /* Android & Mobile Native Hardening */
@@ -80,18 +89,15 @@
   body {
     background-color: var(--canvas-cream);
     color: var(--ink);
-    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
     max-width: 100vw;
     -webkit-font-smoothing: antialiased;
-    letter-spacing: -0.015em;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    transition: background-color 0.18s ease-in-out, color 0.18s ease-in-out;
   }
 
-  /* Mobile-first touch & input optimizations for Android Chrome */
   input, select, textarea, button {
     touch-action: manipulation;
   }
@@ -101,7 +107,7 @@
   input[type="password"],
   input[type="number"],
   textarea {
-    font-size: 16px; /* Prevents auto-zoom in Android Chrome & iOS Safari */
+    font-size: 16px; /* Prevents auto-zoom on Android Chrome & iOS Safari */
   }
 
   @media (min-width: 640px) {
@@ -110,11 +116,10 @@
     input[type="password"],
     input[type="number"],
     textarea {
-      font-size: 0.875rem; /* 14px on desktop */
+      font-size: 0.875rem;
     }
   }
 
-  /* Respect reduced motion preference */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -128,36 +133,40 @@
 }
 
 @layer components {
-  /* Soft Claymorphic Surfaces */
-  .clay-surface {
+  /* Paper Architectural Surfaces (1px hairlines, quiet elevation) */
+  .paper-surface {
     background-color: var(--surface-white);
-    border-radius: 16px;
+    border-radius: 14px;
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-clay-card);
-    transition: box-shadow 0.18s ease-in-out, transform 0.18s ease-in-out;
+  }
+
+  .clay-surface {
+    background-color: var(--surface-white);
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-clay-card);
   }
 
   .clay-surface-interactive {
     background-color: var(--surface-white);
-    border-radius: 16px;
+    border-radius: 14px;
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-clay-card);
-    transition: box-shadow 0.18s ease-in-out, transform 0.18s ease-in-out;
+    transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .clay-surface-interactive:hover {
+    border-color: var(--border-strong);
     box-shadow: var(--shadow-clay-card-hover);
-    transform: translateY(-2px);
   }
 
   .clay-inset-panel {
     background-color: var(--surface-inset);
-    border-radius: 12px;
-    box-shadow: var(--shadow-clay-inset);
+    border-radius: 10px;
     border: 1px solid var(--border-subtle);
   }
 
-  /* Android-safe touch target utility */
   .touch-target {
     min-height: 48px;
     min-width: 48px;
@@ -166,146 +175,59 @@
     justify-content: center;
   }
 
-  /* 3D Spatial Perspective & Card Depth */
-  .perspective-container {
-    perspective: 1000px;
+  /* Subtle drafting paper grid (background only for architectural focal stage) */
+  .bg-paper-grid {
+    background-image:
+      linear-gradient(to right, rgba(34, 40, 58, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(34, 40, 58, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 
-  .clay-card-3d {
-    transform-style: preserve-3d;
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
-    will-change: transform;
-  }
-
-  .clay-card-3d:hover {
-    transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) translateZ(8px);
-    box-shadow: var(--shadow-clay-card-hover);
-  }
-
-  .clay-card-3d-content {
-    transform: translateZ(14px);
-  }
-
-  .clay-card-3d-badge {
-    transform: translateZ(24px);
-  }
-
-  /* GSAP-Style Choreographed Entry Sequences with cubic-bezier(0.16, 1, 0.3, 1) */
-  @keyframes heroFadeUp {
+  /* Restrained Single Entrance (unslop spec: 1 easing curve, 6-10px rise, staggered <= 50ms) */
+  @keyframes unslopEnter {
     0% {
       opacity: 0;
-      transform: translateY(28px) scale(0.98);
+      transform: translateY(8px);
     }
     100% {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
   }
 
-  @keyframes heroBloomIn {
-    0% {
-      opacity: 0;
-      transform: scale(0.94) translateY(20px);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
+  .animate-enter-1 {
+    animation: unslopEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
   }
 
-  @keyframes heroFloatGentle {
-    0%, 100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-6px);
-    }
+  .animate-enter-2 {
+    animation: unslopEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
   }
 
-  .animate-hero-eyebrow {
-    animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+  .animate-enter-3 {
+    animation: unslopEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
   }
 
-  .animate-hero-headline {
-    animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-  }
-
-  .animate-hero-subhead {
-    animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
-  }
-
-  .animate-hero-cta {
-    animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.40s both;
-  }
-
-  .animate-hero-pills {
-    animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
-  }
-
-  /* Cockpit Elevation & Satellite Badges Animation */
-  @keyframes heroCockpitElevate {
-    0% {
-      opacity: 0;
-      transform: perspective(1200px) rotateX(4deg) translateY(28px) scale(0.98);
-    }
-    100% {
-      opacity: 1;
-      transform: perspective(1200px) rotateX(1.8deg) translateY(0) scale(1);
-    }
-  }
-
-  @keyframes heroFloatGentleReverse {
-    0%, 100% {
-      transform: translateY(0px) translateZ(28px);
-    }
-    50% {
-      transform: translateY(6px) translateZ(28px);
-    }
-  }
-
-  .animate-hero-cockpit {
-    animation: heroCockpitElevate 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
-  }
-
-  .animate-float-gentle {
-    animation: heroFloatGentle 4.5s ease-in-out infinite;
-  }
-
-  .animate-float-gentle-reverse {
-    animation: heroFloatGentleReverse 5.2s ease-in-out infinite;
-  }
-
-  .translate-z-28 {
-    transform: translateZ(28px);
-  }
-
-  .cockpit-perspective-container {
-    perspective: 1200px;
-    transform-style: preserve-3d;
-  }
-
-  @media (max-width: 640px) {
-    .cockpit-perspective-container {
-      perspective: none !important;
-    }
-    .animate-hero-cockpit {
-      animation: heroFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.40s both;
-      transform: none !important;
-    }
+  .animate-enter-4 {
+    animation: unslopEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) 135ms both;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .animate-hero-eyebrow,
-    .animate-hero-headline,
-    .animate-hero-subhead,
-    .animate-hero-cta,
-    .animate-hero-pills,
-    .animate-hero-cockpit,
-    .animate-float-gentle,
-    .animate-float-gentle-reverse {
+    .animate-enter-1,
+    .animate-enter-2,
+    .animate-enter-3,
+    .animate-enter-4 {
       animation: none !important;
       transform: none !important;
       opacity: 1 !important;
     }
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

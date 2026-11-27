@@ -1,9 +1,11 @@
 const fs = require('fs');
 
 const files = [
+  'components/landing/HeroProductCockpit3D.tsx',
   'components/landing/AllRounderStudioShowcase.tsx',
   'app/page.tsx',
-  'app/globals.css'
+  'app/layout.tsx',
+  'app/globals.css',
 ];
 
 const forbiddenPatterns = [
@@ -15,14 +17,13 @@ const forbiddenPatterns = [
   { name: 'TEXT_BLACK', re: /\btext-black\b/i },
   { name: 'CHARCOAL', re: /\bcharcoal\b/i },
   { name: 'NAVY', re: /\bnavy\b/i },
-  { name: 'HEX_CHARCOAL_1', re: /#1c241b\b/i },
-  { name: 'HEX_CHARCOAL_2', re: /#202d1e\b/i },
-  { name: 'HEX_CHARCOAL_3', re: /#172215\b/i }
+  { name: 'FONT_EXTRABOLD_OR_BLACK', re: /\bfont-(extrabold|black)\b/ },
+  { name: 'SLOP_ANIMATION', re: /\banimate-(pulse|bounce|ping)\b/ },
 ];
 
-let violations = [];
+const violations = [];
 
-files.forEach(f => {
+files.forEach((f) => {
   if (!fs.existsSync(f)) {
     console.error('File not found:', f);
     process.exit(1);
@@ -54,5 +55,5 @@ if (violations.length > 0) {
   console.log(JSON.stringify(violations, null, 2));
   process.exit(1);
 } else {
-  console.log('PASS: Zero forbidden black, charcoal, or navy colors detected across active landing files!');
+  console.log('PASS: Zero black colors, font-extrabold headings, or sloppy animations detected across landing files!');
 }

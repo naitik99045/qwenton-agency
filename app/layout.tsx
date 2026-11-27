@@ -1,30 +1,30 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, Space_Grotesk, JetBrains_Mono } from 'next/font/google';
+import { Manrope, Plus_Jakarta_Sans, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
-const sans = Plus_Jakarta_Sans({
+const sans = Manrope({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-sans',
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600'],
 });
 
-const display = Space_Grotesk({
+const display = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-display',
-  weight: ['600', '700'],
+  weight: ['400', '500', '600'],
 });
 
-const mono = JetBrains_Mono({
+const mono = IBM_Plex_Mono({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-mono',
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
 });
 
 export const viewport: Viewport = {
-  themeColor: '#F4F0E8',
+  themeColor: '#F7F8FC',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -32,8 +32,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'QWENTON — Autonomous Coworker Platform & Social Lead Engine',
-  description: 'Deploy, operate, and control specialized AI coworkers with built-in human approval firewalls and Instagram Reel Comment-to-DM virality.',
+  title: 'Qwenton — Governed AI Workforce & Agent Orchestration',
+  description:
+    'Build autonomous AI agents, connect business systems, coordinate workflows, and gate sensitive actions behind a server-enforced Human Approval Firewall.',
   manifest: '/manifest.json',
   icons: {
     icon: [
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Qwenton Agents',
+    title: 'Qwenton',
   },
   formatDetection: {
     telephone: false,

@@ -1,99 +1,116 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Bot,
   GitFork,
   Users,
   ShieldCheck,
-  ShieldAlert,
-  Sparkles,
-  Zap,
   ArrowRight,
   Play,
-  CheckCircle2,
+  Check,
   ChevronDown,
   ChevronUp,
-  Search,
-  Check,
-  Database,
   Menu,
   X,
   Lock,
   Server,
-  HelpCircle,
-  Building,
-  Briefcase,
-  TrendingUp,
-  Code2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
+import { HeroProductCockpit3D } from '@/components/landing/HeroProductCockpit3D';
 import { AllRounderStudioShowcase } from '@/components/landing/AllRounderStudioShowcase';
 import { ScrollProgressBar } from '@/components/landing/ScrollProgressBar';
 
 export default function LandingPage() {
-  // Mobile Nav Drawer Toggle
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Mouse tilt parallax on the Product Studio Cockpit
-  const cockpitRef = useRef<HTMLDivElement>(null);
-  const handleCockpitMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (
-      !cockpitRef.current ||
-      typeof window === 'undefined' ||
-      window.innerWidth < 640 ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
-    const rect = cockpitRef.current.getBoundingClientRect();
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    const maxTilt = 3.5;
-    const tiltX = -((mouseY - centerY) / centerY) * maxTilt;
-    const tiltY = ((mouseX - centerX) / centerX) * maxTilt;
-    cockpitRef.current.style.transform = `perspective(1200px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
-  };
+  // Composition A: Interactive Platform Architecture Switcher
+  const [activePillarIdx, setActivePillarIdx] = useState<number>(0);
 
-  const handleCockpitMouseLeave = () => {
-    if (
-      !cockpitRef.current ||
-      typeof window === 'undefined' ||
-      window.innerWidth < 640 ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    )
-      return;
-    cockpitRef.current.style.transform = `perspective(1200px) rotateX(1.8deg) rotateY(0deg)`;
-  };
-
-  // Section 4: Department Workflows State
+  // Composition B: Department Workflows Runner
   const [activeWorkflowTab, setActiveWorkflowTab] = useState<'sales' | 'support' | 'research' | 'pipeline'>('sales');
   const [isSimulatingWorkflow, setIsSimulatingWorkflow] = useState<boolean>(false);
   const [simulationStep, setSimulationStep] = useState<number>(0);
   const [simulationApproved, setSimulationApproved] = useState<boolean>(false);
 
-  // Section 8: Pricing Billing Cycle
+  // Pricing Billing Cycle
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual');
 
-  // Section 9: FAQ Accordion State
+  // FAQ Accordion State
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Interactive Department Workflow Simulation Handler
+  const pillars = [
+    {
+      index: '01',
+      title: 'Agent studio',
+      summary: 'Natural-language configuration with typed guardrails',
+      icon: Bot,
+      description:
+        'Describe an operational workflow in plain English. Qwenton compiles an inspectable specification defining triggers, permitted tools, knowledge boundaries, and mandatory approval thresholds before any run happens.',
+      highlights: [
+        'Guided prompt-to-agent compiler with assumption verification',
+        'Action-level permissions for Read, Draft, Write, Send, and Delete',
+        'Sandboxed test runner with latency breakdown and trace logs',
+      ],
+      sampleRule: 'policy.requireApprovalWhen(action.type === "EXTERNAL_SEND" || action.amount > 20)',
+    },
+    {
+      index: '02',
+      title: 'Workflow graph',
+      summary: 'Deterministic orchestration with schema validation',
+      icon: GitFork,
+      description:
+        'Connect webhook listeners, LLM classification nodes, TypeScript or Python transforms, database reads, and firewall gates on a composable graph with typed ports that catch schema mismatches early.',
+      highlights: [
+        '15 node types including Webhooks, Code, SQL, and MCP connectors',
+        'Idempotency keys prevent duplicate executions on webhook retries',
+        'Automatic branch routing on confidence thresholds and fallbacks',
+      ],
+      sampleRule: 'node("enrich_lead").output.pipe(schema.zodCRMContact).to("approval_firewall")',
+    },
+    {
+      index: '03',
+      title: 'Workforce swarms',
+      summary: 'Coordinated parallel specialists with loop caps',
+      icon: Users,
+      description:
+        'Assign a coordinator agent to break multi-step research or reporting tasks across specialized worker agents in parallel, sharing structured intermediate context with strict loop termination limits.',
+      highlights: [
+        'Hierarchical coordinator-to-specialist task delegation',
+        'Shared workspace context buffer with source citations',
+        'Per-swarm token budgets and automatic cycle detection',
+      ],
+      sampleRule: 'swarm.limits({ maxCycles: 3, budgetUsd: 0.50, concurrency: 3 })',
+    },
+    {
+      index: '04',
+      title: 'Approval firewall',
+      summary: 'Server-enforced sign-off before external mutations',
+      icon: ShieldCheck,
+      description:
+        'Sensitive mutations never trust prompt instructions alone. The server intercepts outbound emails, CRM writes, refunds, and database alterations, surfacing an immutable payload digest for human approval.',
+      highlights: [
+        'Authoritative server checkpoint immediately before API dispatch',
+        'Cryptographic SHA-256 payload digest and inline edit support',
+        '1-click review via dashboard, Slack interactive cards, or email',
+      ],
+      sampleRule: 'checkpoint("#TX-89211").verifyDigest("sha256:7f83b165").awaitSigner("approver")',
+    },
+  ];
+
   const handleRunDepartmentSimulation = () => {
     if (isSimulatingWorkflow) return;
     setIsSimulatingWorkflow(true);
     setSimulationStep(1);
     setSimulationApproved(false);
 
-    setTimeout(() => setSimulationStep(2), 600);
-    setTimeout(() => setSimulationStep(3), 1200);
+    setTimeout(() => setSimulationStep(2), 550);
+    setTimeout(() => setSimulationStep(3), 1100);
     setTimeout(() => {
-      setSimulationStep(4); // Staged at firewall gate
+      setSimulationStep(4);
       setIsSimulatingWorkflow(false);
-    }, 1800);
+    }, 1650);
   };
 
   const handleApproveGatedAction = () => {
@@ -101,332 +118,295 @@ export default function LandingPage() {
     setSimulationStep(5);
   };
 
-  // 4 Department Workflows Data
   const departmentWorkflows = {
     sales: {
-      name: 'Sales & Lead Conversion',
-      icon: TrendingUp,
-      trigger: 'Inbound Lead via Webhook or Typeform',
+      name: 'Sales and lead conversion',
+      trigger: 'Inbound Typeform webhook',
       avgDuration: '1.8s',
       tokenCost: '$0.014',
-      safetyGate: '1 Required Approval',
+      safetyGate: '1 approval required',
       steps: [
         {
           num: 1,
-          role: 'Enrichment Agent',
-          action: 'Pulls firmographic data, LinkedIn company profile, and annual revenue estimate.',
+          role: 'Enrichment agent',
+          action: 'Retrieves company profile, employee headcount, and revenue band.',
           status: 'Automated',
         },
         {
           num: 2,
-          role: 'CRM Sync Node',
-          action: 'Creates company & contact record in CRM with verified lead score of 88/100.',
+          role: 'CRM sync node',
+          action: 'Creates account record with qualified score 88/100.',
           status: 'Automated',
         },
         {
           num: 3,
-          role: 'Drafter Agent',
-          action: 'Composes hyper-personalized outreach email referencing recent funding round.',
+          role: 'Proposal drafter',
+          action: 'Prepares tailored outreach draft referencing account context.',
           status: 'Automated',
         },
         {
           num: 4,
-          role: 'Approval Firewall',
-          action: 'PROTECTED ACTION GATED: Halts external email dispatch until SDR lead reviews payload.',
-          status: 'Gated at Firewall',
+          role: 'Approval firewall',
+          action: 'Pauses outbound email dispatch until sales lead approves payload.',
+          status: 'Gated',
           isGate: true,
         },
         {
           num: 5,
-          role: 'Multi-Channel Dispatch',
-          action: 'Email dispatched via SendGrid upon human sign-off; follow-up task scheduled in 3 days.',
-          status: 'Executed on Approval',
+          role: 'External dispatch',
+          action: 'Sends via SendGrid upon sign-off and schedules CRM follow-up.',
+          status: 'On approval',
         },
       ],
     },
     support: {
-      name: 'Customer Support Triage',
-      icon: HelpCircle,
-      trigger: 'Zendesk / Intercom Inbound Ticket #8921',
+      name: 'Customer support triage',
+      trigger: 'Zendesk ticket #8921',
       avgDuration: '2.2s',
       tokenCost: '$0.019',
-      safetyGate: 'Financial Gate Active',
+      safetyGate: 'Financial gate',
       steps: [
         {
           num: 1,
-          role: 'Classification Agent',
-          action: 'Classifies intent (Billing Discrepancy), sentiment (Frustrated), and priority (P1-High).',
+          role: 'Classification agent',
+          action: 'Identifies billing discrepancy and assigns P1 priority.',
           status: 'Automated',
         },
         {
           num: 2,
-          role: 'Knowledge Hub Search',
-          action: 'Semantic vector search across refund policy knowledge base and internal billing docs.',
+          role: 'Knowledge search',
+          action: 'Retrieves Refund Policy Section 4.2 with 96% similarity match.',
           status: 'Automated',
         },
         {
           num: 3,
-          role: 'Resolution Drafter',
-          action: 'Formats accurate response with transaction references and clear next steps.',
+          role: 'Resolution drafter',
+          action: 'Stages response quoting transaction reference and credit memo.',
           status: 'Automated',
         },
         {
           num: 4,
-          role: 'Approval Firewall',
-          action: 'FINANCIAL MUTATION GATED: Refund credit ($49.00) routed to Billing Manager for 1-click approval.',
-          status: 'Gated at Firewall',
+          role: 'Approval firewall',
+          action: 'Holds $49.00 refund credit for manager sign-off.',
+          status: 'Gated',
           isGate: true,
         },
         {
           num: 5,
-          role: 'Stripe & Ticket Resolution',
-          action: 'Approved credit applied to Stripe; verified answer posted to customer ticket.',
-          status: 'Executed on Approval',
+          role: 'Ticket resolution',
+          action: 'Applies Stripe credit memo and posts verified reply.',
+          status: 'On approval',
         },
       ],
     },
     research: {
-      name: 'Competitive Research Swarm',
-      icon: Search,
-      trigger: 'Scheduled Weekly or Ad-Hoc Executive Prompt',
+      name: 'Competitive research swarm',
+      trigger: 'Weekly schedule',
       avgDuration: '4.6s',
       tokenCost: '$0.028',
-      safetyGate: 'Loop Prevention Monitored',
+      safetyGate: 'Cycle monitor',
       steps: [
         {
           num: 1,
-          role: 'Coordinator Agent',
-          action: 'Breaks brief into 3 sub-assignments: Feature Matrix, Pricing Changes, Customer Sentiment.',
+          role: 'Coordinator',
+          action: 'Splits brief into changelog tracking, pricing diff, and reviews.',
           status: 'Automated',
         },
         {
           num: 2,
-          role: 'Parallel Specialist Agents',
-          action: 'Agent A scrapes changelogs; Agent B monitors pricing tables; Agent C synthesizes G2 reviews.',
+          role: 'Parallel workers',
+          action: 'Three specialist agents gather primary public updates simultaneously.',
           status: 'Automated',
         },
         {
           num: 3,
-          role: 'Aggregator Agent',
-          action: 'Synthesizes outputs into a 2-page Markdown Executive Brief with 14 verified citations.',
+          role: 'Synthesizer',
+          action: 'Consolidates 14 source citations into a concise executive memo.',
           status: 'Automated',
         },
         {
           num: 4,
-          role: 'Approval Firewall',
-          action: 'DISTRIBUTION GATED: Holds executive summary for Chief Product Officer review before Slack broadcast.',
-          status: 'Gated at Firewall',
+          role: 'Approval firewall',
+          action: 'Stages executive memo before team Slack channel distribution.',
+          status: 'Gated',
           isGate: true,
         },
         {
           num: 5,
-          role: 'Knowledge Hub Archival',
-          action: 'Indexes report into workspace Knowledge Base and notifies leadership team in Slack.',
-          status: 'Executed on Approval',
+          role: 'Knowledge archive',
+          action: 'Publishes verified brief to workspace knowledge store.',
+          status: 'On approval',
         },
       ],
     },
     pipeline: {
-      name: 'API & Data Pipeline Sync',
-      icon: Database,
-      trigger: 'PostgreSQL CDC Event / Stripe Webhook',
+      name: 'Data pipeline sync',
+      trigger: 'PostgreSQL / Stripe CDC',
       avgDuration: '0.9s',
       tokenCost: '$0.008',
-      safetyGate: 'Zero Data-Loss Idempotency',
+      safetyGate: 'Idempotency guard',
       steps: [
         {
           num: 1,
-          role: 'Validation Node',
-          action: 'Schema-checks payload against Zod contract; rejects malformed inputs.',
+          role: 'Schema check',
+          action: 'Validates incoming payload against Zod contract and rejects nulls.',
           status: 'Automated',
         },
         {
           num: 2,
-          role: 'Code Transform Node',
-          action: 'Python snippet normalizes currency, timestamps, and customer metadata.',
+          role: 'Code transform',
+          action: 'Normalizes currency precision and ISO timestamps in TypeScript.',
           status: 'Automated',
         },
         {
           num: 3,
-          role: 'Data Warehouse Load',
-          action: 'Pushes normalized transaction records to Snowflake / BigQuery.',
+          role: 'Warehouse write',
+          action: 'Prepares batched transaction upsert for analytics warehouse.',
           status: 'Automated',
         },
         {
           num: 4,
-          role: 'Approval Firewall',
-          action: 'MUTATION AUDIT: Database schema alteration or high-volume batch held for DBA verification.',
-          status: 'Gated at Firewall',
+          role: 'Approval firewall',
+          action: 'Holds high-volume batch or schema mutation for DBA sign-off.',
+          status: 'Gated',
           isGate: true,
         },
         {
           num: 5,
-          role: 'Delivery Confirmation',
-          action: 'Transaction committed with cryptographic checksum and zero data loss.',
-          status: 'Executed on Approval',
+          role: 'Commit confirmed',
+          action: 'Commits batch with checksum verification and audit record.',
+          status: 'On approval',
         },
       ],
     },
   };
 
   const currentWorkflow = departmentWorkflows[activeWorkflowTab];
+  const activePillar = pillars[activePillarIdx] || pillars[0];
 
-  // 6 Comprehensive FAQs
   const faqs = [
     {
-      q: 'How does the Human Approval Firewall prevent autonomous agents from making costly mistakes?',
-      a: 'Unlike generic agent frameworks that execute external actions immediately, Qwenton’s Approval Firewall intercepts any protected action (such as sending an email to a customer, updating a CRM record, or modifying database rows) at the server layer. The action remains pending with an immutable payload preview until an authorized human reviews and clicks ‘Approve’. If anything looks incorrect, the reviewer can reject or edit the draft in real time.',
+      q: 'How does the Human Approval Firewall stop unwanted external actions?',
+      a: 'Sensitive integrations—sending customer emails, mutating CRM records, issuing Stripe refunds, or running SQL writes—are intercepted at the server boundary before execution. The payload stays staged with an immutable digest preview until an authorized team member approves or requests a revision.',
     },
     {
-      q: 'Can I use Qwenton without writing code or hiring software engineers?',
-      a: 'Absolutely. Agent Studio allows you to create fully functional agents simply by describing your business goal in plain English. The platform automatically configures the triggers, required tools, and safe defaults. For visual builders, Workflow Studio provides an intuitive drag-and-drop canvas with pre-built nodes and templates.',
+      q: 'Do teams need engineering resources to set up agents?',
+      a: 'No. Operations leads can define workflows in plain English through Agent Studio, inspect the generated triggers and tool boundaries, and test runs inside a safe sandbox. Engineering teams can still drop into TypeScript nodes, REST webhooks, and MCP tools when custom logic is needed.',
     },
     {
-      q: 'Does Qwenton support inbound or outbound phone calls and telephony CRM?',
-      a: 'No. In accordance with our core product principles, Qwenton intentionally excludes call-management CRM, PBX phone queues, call recording, and voice dialers. We focus exclusively on high-reliability digital operations: email, CRM systems, helpdesks, webhooks, databases, spreadsheets, and internal knowledge bases.',
+      q: 'Does Qwenton handle phone calls or voice telephony CRM?',
+      a: 'No. Qwenton focuses strictly on digital operations across email, CRM systems, helpdesks, databases, webhooks, and workspace documentation. Telephony queues and voice dialers are intentionally excluded.',
     },
     {
-      q: 'Which AI models and LLM providers does Qwenton connect to?',
-      a: 'Qwenton is model-agnostic. You can deploy agents powered by Anthropic Claude 3.5, OpenAI GPT-4o, Google Gemini 2.0, or self-hosted open-weight models via local endpoints. You can mix and match models across different steps in a single workflow to optimize for speed, intelligence, or token cost.',
+      q: 'Which language models can be used inside workflows?',
+      a: 'Workflows are model-agnostic and support Anthropic Claude, OpenAI, Google Gemini, or private endpoints. Different nodes in the same graph can use different models depending on latency and accuracy requirements.',
     },
     {
-      q: 'How does Qwenton guarantee that my company’s private data remains secure?',
-      a: 'We enforce strict multi-tenant isolation at the database and server layers. Your documents in the Knowledge Hub are encrypted at rest and in transit, and access permissions are strictly validated before any agent can retrieve them. API keys and service credentials are stored in server-only vaults and are never exposed to client browsers.',
-    },
-    {
-      q: 'How do Multi-Agent Workforce Swarms work in practice?',
-      a: 'In a Swarm, an executive Coordinator Agent breaks a complex goal into specialized sub-tasks and delegates them to dedicated agents (such as a Researcher, a Copywriter, and a Compliance Reviewer). The specialist agents work in parallel and hand off structured intermediate results back to the coordinator. Built-in cycle detection guarantees agents never get trapped in infinite loops.',
+      q: 'How is workspace and credential data isolated?',
+      a: 'Tenant isolation is enforced at the database and server policy layers. API credentials stay encrypted in server-only vaults and are never exposed to client browsers or agent prompts.',
     },
   ];
 
   return (
-    <div className="relative min-h-screen bg-canvas text-ink flex flex-col font-sans selection:bg-plum-light selection:text-plum-deep">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans selection:bg-primary-light selection:text-primary-deep">
       <ScrollProgressBar />
 
       {/* -------------------------------------------------------------------------
-          SECTION 1: GLOBAL NAVIGATION BAR
+          1. QUIET ARCHITECTURAL NAVIGATION
           ------------------------------------------------------------------------- */}
-      <header className="sticky top-0 z-50 w-full bg-surface-white/90 backdrop-blur-md border-b border-border-subtle shadow-clay-button-subtle">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
-          {/* Logo & Agentic Badge */}
-          <Link href="/" className="flex items-center gap-2.5 select-none py-2 min-h-[48px]">
-            <div className="w-8 h-8 rounded-control bg-primary text-white flex items-center justify-center font-bold text-base shadow-clay-button border border-plum-deep/30">
-              Q
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-xl tracking-tight text-ink">Qwenton</span>
-              <span className="hidden sm:inline-block text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-sage-light text-sage-dark border border-sage-border">
-                All-Rounder AI v2.4
-              </span>
-            </div>
+      <header className="sticky top-0 z-50 w-full bg-surface-white/95 backdrop-blur-sm border-b border-border">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-2.5 select-none min-h-[44px]">
+            {/* Crisp flat geometric mark (no gradient tile, no sparkle badge) */}
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#22283A" />
+              <rect x="7" y="7" width="6" height="6" rx="1.5" fill="#F7F8FC" />
+              <rect x="13" y="13" width="4" height="4" rx="1" fill="#2B59FF" />
+            </svg>
+            <span className="font-display font-semibold text-base tracking-tight text-ink">
+              Qwenton
+            </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-ink-muted">
-            <a href="#pillars" className="hover:text-ink transition-colors min-h-[44px] flex items-center">
-              Pillars
+          <nav className="hidden md:flex items-center gap-7 text-sm text-ink-muted">
+            <a href="#platform" className="hover:text-ink transition-colors py-2">
+              Platform
             </a>
-            <a href="#workflows" className="hover:text-ink transition-colors min-h-[44px] flex items-center">
-              Workflows (3D)
+            <a href="#studio-demo" className="hover:text-ink transition-colors py-2">
+              Product studio
             </a>
-            <a href="#solutions" className="hover:text-ink transition-colors min-h-[44px] flex items-center">
-              Solutions
+            <a href="#workflows" className="hover:text-ink transition-colors py-2">
+              Workflows
             </a>
-            <a href="#governance" className="hover:text-ink transition-colors min-h-[44px] flex items-center">
+            <a href="#governance" className="hover:text-ink transition-colors py-2">
               Governance
             </a>
-            <a href="#pricing" className="hover:text-ink transition-colors min-h-[44px] flex items-center">
+            <a href="#pricing" className="hover:text-ink transition-colors py-2">
               Pricing
-            </a>
-            <a href="#faq" className="hover:text-ink transition-colors min-h-[44px] flex items-center">
-              FAQ
             </a>
           </nav>
 
-          {/* Right Action Controls */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-4">
             <Link
               href="/login"
-              className="text-xs sm:text-sm font-bold text-ink-muted hover:text-ink px-4 py-2.5 rounded-control transition-colors min-h-[48px] flex items-center"
+              className="text-sm font-medium text-ink-muted hover:text-ink transition-colors py-2 px-2"
             >
-              Sign In
+              Sign in
             </Link>
             <Link href="/dashboard">
-              <Button size="md" className="min-h-[48px] font-bold">
-                Launch Studio
-                <ArrowRight className="w-4 h-4 ml-1.5" />
+              <Button size="md" className="min-h-[40px]">
+                Open workspace
               </Button>
             </Link>
           </div>
 
-          {/* Mobile Hamburger Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2.5 rounded-control text-ink-muted hover:text-ink hover:bg-surface-panel min-h-[48px] min-w-[48px] flex items-center justify-center border border-border-subtle"
-            aria-label="Toggle mobile menu"
+            className="md:hidden p-2 rounded-control text-ink-muted hover:text-ink hover:bg-surface-panel min-h-[44px] min-w-[44px] flex items-center justify-center border border-border"
+            aria-label="Toggle navigation menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" strokeWidth={1.5} /> : <Menu className="w-5 h-5" strokeWidth={1.5} />}
           </button>
         </div>
 
-        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden p-4 bg-surface-white border-b border-border-subtle shadow-clay-card flex flex-col gap-2">
-            <a
-              href="#pillars"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-3 rounded-control text-sm font-bold text-ink hover:bg-surface-panel min-h-[48px] flex items-center"
-            >
-              Platform Pillars
-            </a>
-            <a
-              href="#workflows"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-3 rounded-control text-sm font-bold text-ink hover:bg-surface-panel min-h-[48px] flex items-center"
-            >
-              Department Workflows (3D)
-            </a>
-            <a
-              href="#solutions"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-3 rounded-control text-sm font-bold text-ink hover:bg-surface-panel min-h-[48px] flex items-center"
-            >
-              Customer Solutions
-            </a>
-            <a
-              href="#governance"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-3 rounded-control text-sm font-bold text-ink hover:bg-surface-panel min-h-[48px] flex items-center"
-            >
-              Human Governance
-            </a>
-            <a
-              href="#pricing"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-3 rounded-control text-sm font-bold text-ink hover:bg-surface-panel min-h-[48px] flex items-center"
-            >
-              Pricing Tiers
-            </a>
-            <a
-              href="#faq"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-3 rounded-control text-sm font-bold text-ink hover:bg-surface-panel min-h-[48px] flex items-center"
-            >
-              FAQ
-            </a>
-            <div className="pt-3 border-t border-border-subtle flex flex-col gap-2">
+          <div className="md:hidden px-4 py-4 bg-surface-white border-b border-border flex flex-col gap-1">
+            {[
+              { href: '#platform', label: 'Platform' },
+              { href: '#studio-demo', label: 'Product studio' },
+              { href: '#workflows', label: 'Workflows' },
+              { href: '#governance', label: 'Governance' },
+              { href: '#pricing', label: 'Pricing' },
+              { href: '#faq', label: 'FAQ' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2.5 rounded-control text-sm font-medium text-ink hover:bg-surface-panel min-h-[44px] flex items-center"
+              >
+                {item.label}
+              </a>
+            ))}
+            <div className="pt-3 mt-2 border-t border-border flex flex-col gap-2">
               <Link
                 href="/login"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-3 rounded-control text-sm font-bold text-ink hover:bg-surface-panel border border-border-subtle min-h-[48px] flex items-center justify-center"
+                className="w-full text-center py-2.5 rounded-control text-sm font-medium text-ink border border-border min-h-[44px] flex items-center justify-center"
               >
-                Sign In
+                Sign in
               </Link>
               <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
-                <Button size="lg" className="w-full min-h-[48px] font-bold">
-                  Launch Studio
-                  <ArrowRight className="w-4 h-4 ml-1.5" />
+                <Button size="lg" className="w-full min-h-[44px]">
+                  Open workspace
                 </Button>
               </Link>
             </div>
@@ -435,922 +415,650 @@ export default function LandingPage() {
       </header>
 
       {/* -------------------------------------------------------------------------
-          SECTION 2: HERO STAGE & PRODUCT STUDIO COCKPIT
+          2. ASYMMETRIC 5/7 HERO + 3D ISOMETRIC PRODUCT COCKPIT
           ------------------------------------------------------------------------- */}
-      <section className="relative pt-12 sm:pt-20 pb-16 sm:pb-28 overflow-hidden bg-canvas">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
-          {/* 1. Eyebrow Status Badge */}
-          <div className="mb-6 animate-hero-eyebrow">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-light border border-sage-border text-sage-dark text-xs font-mono font-bold shadow-clay-button-subtle select-none">
-              <span className="w-2 h-2 rounded-full bg-sage-brand animate-pulse" />
-              <span>ENTERPRISE AUTONOMOUS WORKFORCE PLATFORM</span>
-            </div>
-          </div>
+      <section className="pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-border">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left 5 Columns: Crisp Editorial Positioning */}
+            <div className="lg:col-span-5 space-y-6 text-left">
+              <div className="animate-enter-1 text-xs font-mono text-primary-deep">
+                Governed enterprise AI workforce
+              </div>
 
-          {/* 2. Core Verbatim Positioning Headline */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-ink tracking-tight max-w-5xl mx-auto leading-[1.08] mb-6 animate-hero-headline">
-            One workspace to build AI agents, connect business systems, automate processes, coordinate teams of agents, and govern every important action.
-          </h1>
-
-          {/* 3. Sub-headline */}
-          <p className="text-base sm:text-lg lg:text-xl text-ink-muted max-w-3xl mx-auto leading-relaxed mb-8 animate-hero-subhead">
-            Replace brittle point-tool bots with an enterprise workforce. Build autonomous agents with natural language, design visual multi-step workflows, deploy coordinated swarms across departments, and maintain 100% human control with our server-enforced Approval Firewall.
-          </p>
-
-          {/* 4. Action CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto mb-10 animate-hero-cta">
-            <Link href="/dashboard" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto min-h-[48px] text-base px-8 font-bold shadow-clay-button">
-                Start Building Free
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-            <a href="#showcase" className="w-full sm:w-auto">
-              <Button
-                variant="secondary"
-                size="lg"
-                className="w-full sm:w-auto min-h-[48px] text-base px-6 font-bold shadow-clay-button-subtle"
+              <h1
+                className="animate-enter-2 font-display font-medium text-ink tracking-[-0.03em] leading-[1.06]"
+                style={{ fontSize: 'var(--text-display)' }}
               >
-                Explore Interactive Studio
-                <ChevronDown className="w-4 h-4 ml-1.5" />
-              </Button>
-            </a>
-          </div>
+                Build AI agents your operations team actually controls
+              </h1>
 
-          {/* 5. Trust Strip (Simplified 3 checkmark pills) */}
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-ink-muted mb-12 animate-hero-pills">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-sage-dark" />
-              <span>Zero-Risk Sandbox Execution</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-sage-dark" />
-              <span>Human-in-the-Loop Approval Firewall</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="w-4 h-4 text-sage-dark" />
-              <span>Multi-Tenant Workspace Isolation</span>
-            </span>
-          </div>
+              <p className="animate-enter-3 text-base sm:text-lg text-ink-muted leading-[1.6] max-w-[36rem]">
+                Design multi-agent workflows in plain language, connect your business tools, and halt sensitive emails or database mutations behind a server-enforced Approval Firewall.
+              </p>
 
-          {/* 6. Product Studio Cockpit: Elevated Window with 3D Depth & Parallax Satellites */}
-          <div
-            id="showcase"
-            className="cockpit-perspective-container relative w-full max-w-5xl mt-2 animate-hero-cockpit"
-          >
-            {/* Satellite Parallax Badge A (Top Right): Approval Firewall Interception */}
-            <div className="hidden lg:flex absolute -top-5 -right-6 z-20 items-center gap-2.5 px-4 py-2.5 rounded-card bg-surface-white border border-border-subtle shadow-clay-card text-left translate-z-28 animate-float-gentle select-none">
-              <div className="w-8 h-8 rounded-control bg-plum-light border border-plum/30 flex items-center justify-center text-plum-deep shrink-0">
-                <ShieldAlert className="w-4 h-4" />
+              <div className="animate-enter-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <Link href="/dashboard" className="sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto min-h-[46px] px-6">
+                    <span>Start building free</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+                  </Button>
+                </Link>
+                <a href="#studio-demo" className="sm:w-auto">
+                  <Button variant="secondary" size="lg" className="w-full sm:w-auto min-h-[46px] px-5">
+                    Inspect workflow studio
+                  </Button>
+                </a>
               </div>
-              <div>
-                <div className="text-[11px] font-mono font-bold text-plum-deep uppercase tracking-wider">
-                  Approval Firewall
-                </div>
-                <div className="text-xs font-semibold text-ink">
-                  1 Action Gated ($24,000 Proposal)
-                </div>
+
+              <div className="animate-enter-4 pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-light font-mono">
+                <span>Sandboxed runs</span>
+                <span aria-hidden="true">·</span>
+                <span>Human firewall gates</span>
+                <span aria-hidden="true">·</span>
+                <span>Multi-tenant isolation</span>
               </div>
             </div>
 
-            {/* Satellite Parallax Badge B (Bottom Left): Swarm Telemetry */}
-            <div className="hidden lg:flex absolute -bottom-5 -left-6 z-20 items-center gap-2.5 px-4 py-2.5 rounded-card bg-surface-white border border-border-subtle shadow-clay-card text-left translate-z-28 animate-float-gentle-reverse select-none">
-              <div className="w-8 h-8 rounded-control bg-sage-light border border-sage-border flex items-center justify-center text-sage-dark shrink-0">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-[11px] font-mono font-bold text-sage-dark uppercase tracking-wider">
-                  Swarm Coordination
-                </div>
-                <div className="text-xs font-semibold text-ink">
-                  3 Specialist Agents • 1.8s Sync
-                </div>
-              </div>
+            {/* Right 7 Columns: Interactive 3D Isometric Product Cockpit */}
+            <div className="lg:col-span-7 animate-enter-3">
+              <HeroProductCockpit3D />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------------------
+          3. QUIET METRICS PROOF STRIP
+          ------------------------------------------------------------------------- */}
+      <section className="py-10 bg-surface-white border-b border-border">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+            <div className="pb-6 md:pb-0 md:pr-8">
+              <div className="text-3xl font-display font-medium text-ink tabular-nums">99.8%</div>
+              <div className="text-sm font-medium text-ink mt-1">Action accuracy</div>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Every external mutation verified prior to API execution
+              </p>
             </div>
 
-            {/* Cockpit Window Shell with Soft Claymorphism */}
-            <div
-              ref={cockpitRef}
-              onMouseMove={handleCockpitMouseMove}
-              onMouseLeave={handleCockpitMouseLeave}
-              className="clay-surface rounded-card-lg border border-border-subtle shadow-clay-card overflow-hidden transition-transform duration-200 ease-out"
-              style={{
-                transformStyle: 'preserve-3d',
-                transform: 'perspective(1200px) rotateX(1.8deg) rotateY(0deg)',
-              }}
+            <div className="py-6 md:py-0 md:px-8">
+              <div className="text-3xl font-display font-medium text-ink tabular-nums">&lt; 1.8s</div>
+              <div className="text-sm font-medium text-ink mt-1">Swarm coordination latency</div>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Parallel coordinator-specialist handoffs across departments
+              </p>
+            </div>
+
+            <div className="pt-6 md:pt-0 md:pl-8">
+              <div className="text-3xl font-display font-medium text-primary-deep tabular-nums">0</div>
+              <div className="text-sm font-medium text-ink mt-1">Unsupervised external mutations</div>
+              <p className="text-xs text-ink-muted mt-0.5">
+                Enforced at the server checkpoint across production workspaces
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------------------
+          4. INTERACTIVE PRODUCT STUDIO SHOWCASE
+          ------------------------------------------------------------------------- */}
+      <section className="py-16 sm:py-24">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-2xl">
+            <span className="text-xs font-mono text-primary-deep block mb-2">
+              Live sandbox walkthrough
+            </span>
+            <h2
+              className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12]"
+              style={{ fontSize: 'var(--text-xl)' }}
             >
-              {/* Cockpit Window Chrome Header */}
-              <div className="flex items-center justify-between px-4 py-3 border-b border-border-subtle bg-surface-panel/85 backdrop-blur-sm select-none">
-                <div className="flex items-center gap-2">
-                  <span className="w-3 h-3 rounded-full bg-border-strong border border-border-strong" />
-                  <span className="w-3 h-3 rounded-full bg-sage border border-sage-dark" />
-                  <span className="w-3 h-3 rounded-full bg-primary border border-plum-deep" />
-                  <span className="ml-2 font-mono text-xs text-ink-muted">
-                    qwenton / production-workspace / active-swarms
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-sage-light text-sage-dark border border-sage-border">
-                    <span className="w-1.5 h-1.5 rounded-full bg-sage-dark animate-pulse" />
-                    4 Swarms Active
-                  </span>
-                  <span className="hidden sm:inline font-mono text-xs text-ink-muted">
-                    Latency: 1.8s
-                  </span>
-                </div>
-              </div>
-
-              {/* The AllRounderStudioShowcase Component */}
-              <AllRounderStudioShowcase />
-            </div>
+              Inspect how agents compile, execute, and wait for approval
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
+              Test every pillar directly in the browser without creating an account.
+            </p>
           </div>
+
+          <AllRounderStudioShowcase />
         </div>
       </section>
 
       {/* -------------------------------------------------------------------------
-          SECTION 3: THE 4 CORE PLATFORM PILLARS (WITH 3D PERSPECTIVE DEPTH)
+          5. NARRATIVE COMPOSITION A — ARCHITECTURAL INDEX + STICKY DETAIL PANEL
           ------------------------------------------------------------------------- */}
-      <section id="pillars" className="py-16 sm:py-24 bg-surface-panel border-y border-border-subtle">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <span className="text-xs font-mono font-bold text-plum uppercase tracking-wider block mb-2">
-              FOUNDATIONAL ARCHITECTURE
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight">
-              Four Pillars. One Autonomous Workforce Platform.
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-ink-muted">
-              Every agent, tool, workflow, and approval checkpoint operates as a composable building block within an isolated, enterprise-grade environment.
-            </p>
-          </div>
-
-          {/* 2x2 Grid of Raised Clay Cards with 3D Tilt */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 perspective-container">
-            {/* Pillar 1: Agent Studio */}
-            <div className="p-6 sm:p-8 rounded-card bg-surface-white border border-border-subtle shadow-clay-card hover:shadow-clay-card-hover transition-all clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-12 h-12 rounded-panel bg-plum-light border border-plum-border flex items-center justify-center text-plum-deep mb-5">
-                  <Bot className="w-6 h-6" />
-                </div>
-                <span className="text-xs font-mono font-bold text-plum block uppercase tracking-wider mb-1">
-                  NATURAL LANGUAGE TO AGENT
+      <section id="platform" className="py-16 sm:py-24 bg-surface-white border-y border-border">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Left 5 Columns: Platform Selector Index */}
+            <div className="lg:col-span-5 space-y-6">
+              <div>
+                <span className="text-xs font-mono text-primary-deep block mb-2">
+                  Platform architecture
                 </span>
-                <h3 className="text-lg sm:text-xl font-extrabold text-ink mb-3">Natural-Language Agent Studio</h3>
-                <p className="text-sm text-ink-muted leading-relaxed mb-5">
-                  Describe the desired business outcome in plain English. Agent Studio generates an inspectable configuration including triggers, allowed system tools, knowledge boundaries, and strict output schemas. Never writes code or assumes permissions without your explicit approval.
-                </p>
-                <ul className="space-y-2 text-xs font-medium text-ink">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Guided prompt-to-agent compiler with assumption checklist</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Granular action-level permissions (Read, Draft, Write, Send, Delete)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Live interactive sandbox with sample inputs, token cost, and trace logs</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Pillar 2: Workflow Studio */}
-            <div className="p-6 sm:p-8 rounded-card bg-surface-white border border-border-subtle shadow-clay-card hover:shadow-clay-card-hover transition-all clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-12 h-12 rounded-panel bg-sage-light border border-sage-border flex items-center justify-center text-sage-dark mb-5">
-                  <GitFork className="w-6 h-6" />
-                </div>
-                <span className="text-xs font-mono font-bold text-sage-dark block uppercase tracking-wider mb-1">
-                  VISUAL GRAPH ORCHESTRATION
-                </span>
-                <h3 className="text-lg sm:text-xl font-extrabold text-ink mb-3">Composable Visual Workflow Studio</h3>
-                <p className="text-sm text-ink-muted leading-relaxed mb-5">
-                  Design mission-critical processes on an infinite node canvas. Chain triggers, LLMs, condition branches, code execution nodes, database connectors, and approval checkpoints with typed schema validation and zero data-loss guarantees.
-                </p>
-                <ul className="space-y-2 text-xs font-medium text-ink">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>15+ node types including Webhooks, Code (Python/TS), and MCP Tools</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>AI Builder converts natural-language instructions into visual graphs</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Schema-aware ports detect incompatible data formats before execution</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Pillar 3: Agent Workforce Swarms */}
-            <div className="p-6 sm:p-8 rounded-card bg-surface-white border border-border-subtle shadow-clay-card hover:shadow-clay-card-hover transition-all clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-12 h-12 rounded-panel bg-plum-light border border-plum-border flex items-center justify-center text-plum-deep mb-5">
-                  <Users className="w-6 h-6" />
-                </div>
-                <span className="text-xs font-mono font-bold text-plum block uppercase tracking-wider mb-1">
-                  MULTI-AGENT COORDINATION
-                </span>
-                <h3 className="text-lg sm:text-xl font-extrabold text-ink mb-3">Autonomous Multi-Agent Swarms</h3>
-                <p className="text-sm text-ink-muted leading-relaxed mb-5">
-                  Coordinate specialized agents that delegate subtasks, share memory, review each other’s work, and aggregate complex research into structured business briefs. Built-in cycle detection guarantees agents never get stuck in infinite execution loops.
-                </p>
-                <ul className="space-y-2 text-xs font-medium text-ink">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Hierarchical coordinator-specialist delegation architecture</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Parallel task execution with shared working memory</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Swarm-level budget caps and automatic loop termination</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Pillar 4: Human Approval Firewall */}
-            <div className="p-6 sm:p-8 rounded-card bg-surface-white border border-border-subtle shadow-clay-card hover:shadow-clay-card-hover transition-all clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-12 h-12 rounded-panel bg-sage-light border border-sage-border flex items-center justify-center text-sage-dark mb-5">
-                  <ShieldCheck className="w-6 h-6" />
-                </div>
-                <span className="text-xs font-mono font-bold text-sage-dark block uppercase tracking-wider mb-1">
-                  GOVERNANCE &amp; SAFETY FIRST
-                </span>
-                <h3 className="text-lg sm:text-xl font-extrabold text-ink mb-3">Human Approval Firewall</h3>
-                <p className="text-sm text-ink-muted leading-relaxed mb-5">
-                  Enterprise autonomy requires immutable boundaries. The Approval Firewall intercepts sensitive agent actions—sending external emails, updating CRM records, issuing payments, or mutating databases—and holds them until an authorized person approves.
-                </p>
-                <ul className="space-y-2 text-xs font-medium text-ink">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Server-authoritative interception immediately prior to external execution</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>Cryptographic action payload preview and tamper-proof audit hash</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sage-dark shrink-0" />
-                    <span>1-click approvals via Web Dashboard, Slack, or Email notifications</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------------------------------------------------------
-          SECTION 4: INTERACTIVE DEPARTMENT WORKFLOWS
-          ------------------------------------------------------------------------- */}
-      <section id="workflows" className="py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <span className="text-xs font-mono font-bold text-plum uppercase tracking-wider block mb-2">
-              REAL-WORLD OPERATIONAL TEMPLATES
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight">
-              Pre-Built Agent Teams Ready for Immediate Deployment
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-ink-muted">
-              Inspect how Qwenton agents collaborate across four high-leverage departments. Select a workflow below to run a real-time execution simulation.
-            </p>
-          </div>
-
-          {/* Interactive Department Tab Controller with 48px touch targets */}
-          <div className="flex items-center justify-center gap-2 p-1.5 rounded-panel bg-surface-panel border border-border-subtle max-w-3xl mx-auto mb-8 overflow-x-auto no-scrollbar">
-            {(
-              [
-                { key: 'sales', label: 'Sales & Lead Conversion' },
-                { key: 'support', label: 'Customer Support Triage' },
-                { key: 'research', label: 'Competitive Research Swarm' },
-                { key: 'pipeline', label: 'API & Data Pipeline Sync' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => {
-                  setActiveWorkflowTab(tab.key);
-                  setSimulationStep(0);
-                  setSimulationApproved(false);
-                }}
-                className={`flex-1 px-3 sm:px-4 py-2.5 rounded-control text-xs sm:text-sm font-bold transition-all min-h-[48px] whitespace-nowrap select-none ${
-                  activeWorkflowTab === tab.key
-                    ? 'bg-primary text-white shadow-clay-button border border-plum-deep/30'
-                    : 'text-ink-muted hover:text-ink hover:bg-surface-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Workflow Stage Container with 3D Depth */}
-          <div className="perspective-container max-w-4xl mx-auto">
-            <div className="p-6 sm:p-8 rounded-card bg-surface-white border border-border-subtle shadow-clay-card clay-card-3d">
-              {/* Header info bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border-subtle clay-card-3d-content">
-                <div>
-                  <span className="text-xs font-mono font-bold text-sage-dark uppercase block mb-0.5">
-                    Trigger: {currentWorkflow.trigger}
-                  </span>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-ink">{currentWorkflow.name}</h3>
-                </div>
-                <div className="flex items-center gap-3 text-xs font-mono text-ink-muted">
-                  <span className="px-2.5 py-1 rounded-control bg-surface-inset">Avg: {currentWorkflow.avgDuration}</span>
-                  <span className="px-2.5 py-1 rounded-control bg-surface-inset">Cost: {currentWorkflow.tokenCost}</span>
-                  <span className="px-2.5 py-1 rounded-control bg-sage-light text-sage-dark font-bold">
-                    {currentWorkflow.safetyGate}
-                  </span>
-                </div>
+                <h2
+                  className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12]"
+                  style={{ fontSize: 'var(--text-xl)' }}
+                >
+                  Four composable primitives in one isolated workspace
+                </h2>
               </div>
 
-              {/* Stepper Pipeline */}
-              <div className="mt-6 space-y-3 clay-card-3d-content">
-                {currentWorkflow.steps.map((step) => {
-                  const isStepActive = simulationStep >= step.num;
-                  const isGateWaiting = step.isGate && simulationStep === 4 && !simulationApproved;
-
+              <div className="border-t border-border divide-y divide-border">
+                {pillars.map((pillar, idx) => {
+                  const isActive = idx === activePillarIdx;
                   return (
-                    <div
-                      key={step.num}
-                      className={`p-3.5 sm:p-4 rounded-panel border transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
-                        isGateWaiting
-                          ? 'bg-plum-light border-plum shadow-clay-card ring-2 ring-plum/20'
-                          : isStepActive
-                          ? 'bg-surface-white border-sage-border shadow-clay-button-subtle'
-                          : 'bg-surface-panel border-border-subtle opacity-70'
+                    <button
+                      key={pillar.index}
+                      type="button"
+                      onClick={() => setActivePillarIdx(idx)}
+                      className={`w-full py-4 px-3 text-left flex items-start justify-between gap-4 transition-colors min-h-[64px] ${
+                        isActive ? 'bg-surface-panel' : 'hover:bg-surface-panel/50'
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5 ${
-                            isStepActive ? 'bg-sage-deep text-white' : 'bg-surface-inset text-ink-muted'
-                          }`}
-                        >
-                          {step.num}
-                        </div>
+                        <span className="text-xs font-mono text-ink-light tabular-nums pt-0.5">
+                          {pillar.index}
+                        </span>
                         <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-mono font-bold text-ink uppercase">{step.role}</span>
-                            {step.isGate && (
-                              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-plum-light text-plum-deep border border-plum-border">
-                                FIREWALL INTERCEPTOR
-                              </span>
-                            )}
+                          <div className={`text-sm sm:text-base font-medium ${isActive ? 'text-primary-deep' : 'text-ink'}`}>
+                            {pillar.title}
                           </div>
-                          <p className="text-xs sm:text-sm text-ink-muted font-medium mt-0.5">{step.action}</p>
+                          <div className="text-xs text-ink-muted mt-0.5">{pillar.summary}</div>
                         </div>
                       </div>
-
-                      {/* Step Action / Status Badge */}
-                      <div className="shrink-0 self-end sm:self-center">
-                        {isGateWaiting ? (
-                          <Button
-                            onClick={handleApproveGatedAction}
-                            size="sm"
-                            className="min-h-[44px] text-xs font-bold animate-pulse"
-                          >
-                            <Check className="w-3.5 h-3.5 mr-1" />
-                            Click to Approve Action
-                          </Button>
-                        ) : (
-                          <span
-                            className={`text-[11px] font-mono px-2 py-0.5 rounded ${
-                              isStepActive ? 'text-sage-dark font-bold' : 'text-ink-muted'
-                            }`}
-                          >
-                            {isStepActive ? '✓ Completed' : step.status}
-                          </span>
-                        )}
-                      </div>
-                    </div>
+                      <ArrowRight
+                        className={`w-4 h-4 shrink-0 mt-1 transition-colors ${
+                          isActive ? 'text-primary' : 'text-ink-light'
+                        }`}
+                        strokeWidth={1.5}
+                      />
+                    </button>
                   );
                 })}
               </div>
+            </div>
 
-              {/* Simulation Run Controller */}
-              <div className="mt-6 pt-5 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 clay-card-3d-content">
-                <span className="text-xs text-ink-muted font-medium">
-                  Simulate end-to-end execution with real-time gate halt and resume.
-                </span>
-                <Button
-                  onClick={handleRunDepartmentSimulation}
-                  isLoading={isSimulatingWorkflow}
-                  size="md"
-                  variant="secondary"
-                  className="w-full sm:w-auto min-h-[48px] font-bold"
+            {/* Right 7 Columns: Inspectable Detail Panel */}
+            <div className="lg:col-span-7 lg:sticky lg:top-24">
+              <div className="paper-surface p-6 sm:p-8 bg-canvas space-y-6">
+                <div className="flex items-center justify-between border-b border-border pb-4">
+                  <div className="flex items-center gap-3">
+                    {React.createElement(activePillar.icon, {
+                      className: 'w-4 h-4 text-primary',
+                      strokeWidth: 1.5,
+                    })}
+                    <h3 className="text-lg font-medium text-ink">{activePillar.title}</h3>
+                  </div>
+                  <span className="text-xs font-mono text-ink-muted tabular-nums">
+                    Module {activePillar.index} / 04
+                  </span>
+                </div>
+
+                <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+                  {activePillar.description}
+                </p>
+
+                <ul className="space-y-3">
+                  {activePillar.highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 text-sm text-ink">
+                      <Check className="w-4 h-4 text-sage-dark shrink-0 mt-0.5" strokeWidth={1.5} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="p-4 rounded-control bg-surface-white border border-border">
+                  <div className="text-[11px] font-mono text-ink-light mb-1.5">
+                    Runtime contract example
+                  </div>
+                  <pre className="font-mono text-xs text-primary-deep overflow-x-auto no-scrollbar">
+                    {activePillar.sampleRule}
+                  </pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------------------
+          6. NARRATIVE COMPOSITION B — FULL-WIDTH DEPARTMENT EXECUTION SIMULATOR
+          ------------------------------------------------------------------------- */}
+      <section id="workflows" className="py-16 sm:py-24">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <span className="text-xs font-mono text-primary-deep block mb-2">
+                Department templates
+              </span>
+              <h2
+                className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12]"
+                style={{ fontSize: 'var(--text-xl)' }}
+              >
+                Pre-configured agent teams ready to trace
+              </h2>
+              <p className="mt-2.5 text-sm sm:text-base text-ink-muted">
+                Choose a department workflow to step through automated execution and firewall sign-off.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 p-1 rounded-[10px] bg-surface-inset border border-border overflow-x-auto no-scrollbar">
+              {(
+                [
+                  { key: 'sales', label: 'Sales conversion' },
+                  { key: 'support', label: 'Support triage' },
+                  { key: 'research', label: 'Research swarm' },
+                  { key: 'pipeline', label: 'Data sync' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setActiveWorkflowTab(tab.key);
+                    setSimulationStep(0);
+                    setSimulationApproved(false);
+                  }}
+                  className={`px-3.5 py-2 rounded-control text-xs sm:text-sm font-medium transition-colors min-h-[40px] whitespace-nowrap select-none ${
+                    activeWorkflowTab === tab.key
+                      ? 'bg-surface-white text-ink shadow-clay-button-subtle border border-border-strong'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
                 >
-                  <Play className="w-4 h-4 mr-1.5 text-sage-dark" />
-                  {isSimulatingWorkflow ? 'Simulating Workflow...' : '▶ Simulate Workflow Execution'}
-                </Button>
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="paper-surface p-5 sm:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
+              <div>
+                <div className="text-xs font-mono text-ink-muted mb-1">
+                  Trigger: {currentWorkflow.trigger}
+                </div>
+                <h3 className="text-lg font-medium text-ink">{currentWorkflow.name}</h3>
               </div>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-ink-muted tabular-nums">
+                <span>Duration: {currentWorkflow.avgDuration}</span>
+                <span>Est. cost: {currentWorkflow.tokenCost}</span>
+                <span className="text-primary-deep font-medium">{currentWorkflow.safetyGate}</span>
+              </div>
+            </div>
+
+            <div className="divide-y divide-border border-y border-border">
+              {currentWorkflow.steps.map((step) => {
+                const isStepActive = simulationStep >= step.num;
+                const isGateWaiting = step.isGate && simulationStep === 4 && !simulationApproved;
+
+                return (
+                  <div
+                    key={step.num}
+                    className={`py-4 px-3 sm:px-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors ${
+                      isGateWaiting
+                        ? 'bg-primary-light'
+                        : isStepActive
+                        ? 'bg-surface-panel/60'
+                        : 'bg-surface-white'
+                    }`}
+                  >
+                    <div className="flex items-start gap-4">
+                      <span
+                        className={`w-6 h-6 rounded-[6px] border flex items-center justify-center text-xs font-mono tabular-nums shrink-0 mt-0.5 ${
+                          isStepActive
+                            ? 'bg-ink text-surface-white border-ink'
+                            : 'bg-surface-panel text-ink-muted border-border'
+                        }`}
+                      >
+                        {step.num}
+                      </span>
+                      <div>
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-sm font-medium text-ink">{step.role}</span>
+                          {step.isGate && (
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-[5px] bg-surface-white border border-cobalt-border text-primary-deep">
+                              Firewall checkpoint
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-sm text-ink-muted mt-0.5">{step.action}</p>
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 self-end sm:self-center">
+                      {isGateWaiting ? (
+                        <Button onClick={handleApproveGatedAction} size="sm" className="min-h-[40px]">
+                          <Check className="w-4 h-4" strokeWidth={1.5} />
+                          <span>Approve action</span>
+                        </Button>
+                      ) : (
+                        <span
+                          className={`text-xs font-mono ${
+                            isStepActive ? 'text-sage-dark font-medium' : 'text-ink-light'
+                          }`}
+                        >
+                          {isStepActive ? 'Completed' : step.status}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
+              <span className="text-xs text-ink-muted">
+                Step through execution and pause at the human sign-off checkpoint
+              </span>
+              <Button
+                onClick={handleRunDepartmentSimulation}
+                isLoading={isSimulatingWorkflow}
+                variant="secondary"
+                size="md"
+                className="w-full sm:w-auto min-h-[44px]"
+              >
+                <Play className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
+                <span>{isSimulatingWorkflow ? 'Running workflow...' : 'Run workflow trace'}</span>
+              </Button>
             </div>
           </div>
         </div>
       </section>
 
       {/* -------------------------------------------------------------------------
-          SECTION 5: TARGET CUSTOMER SEGMENTS MATRIX (WITH 3D TILT)
+          7. NARRATIVE COMPOSITION C — GOVERNANCE SPLIT & AUDIENCE TABLE
           ------------------------------------------------------------------------- */}
-      <section id="solutions" className="py-16 sm:py-24 bg-surface-panel border-y border-border-subtle">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <span className="text-xs font-mono font-bold text-plum uppercase tracking-wider block mb-2">
-              BUILT FOR EVERY SCALE
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight">
-              Tailored Workflows for Every Stage of Growth
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-ink-muted">
-              Whether you are an independent founder or an enterprise engineering team, Qwenton adapts to your governance requirements.
-            </p>
+      <section id="governance" className="py-16 sm:py-24 bg-surface-white border-y border-border">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+          {/* Asymmetric 5/7 Governance Architecture Split */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-5 space-y-4">
+              <span className="text-xs font-mono text-primary-deep block">
+                Security by design
+              </span>
+              <h2
+                className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12]"
+                style={{ fontSize: 'var(--text-xl)' }}
+              >
+                Deterministic governance at the infrastructure layer
+              </h2>
+              <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+                Autonomous agents execute tools quickly, so guardrails must live in the server runtime rather than relying solely on system prompts.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 divide-y divide-border border-y border-border">
+              <div className="py-5 flex items-start gap-4">
+                <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" strokeWidth={1.5} />
+                <div>
+                  <h3 className="text-base font-medium text-ink">Human Approval Firewall</h3>
+                  <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+                    External emails, CRM writes, payment actions, and row updates pause automatically at the server boundary with a verifiable SHA-256 payload digest.
+                  </p>
+                </div>
+              </div>
+
+              <div className="py-5 flex items-start gap-4">
+                <Lock className="w-4 h-4 text-primary shrink-0 mt-1" strokeWidth={1.5} />
+                <div>
+                  <h3 className="text-base font-medium text-ink">Multi-tenant isolation and RBAC</h3>
+                  <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+                    Strict workspace isolation at database and authorization layers with six granular roles (Owner, Admin, Builder, Operator, Approver, Viewer).
+                  </p>
+                </div>
+              </div>
+
+              <div className="py-5 flex items-start gap-4">
+                <Server className="w-4 h-4 text-primary shrink-0 mt-1" strokeWidth={1.5} />
+                <div>
+                  <h3 className="text-base font-medium text-ink">Explainable traces and execution replay</h3>
+                  <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+                    Every prompt, knowledge retrieval match, tool parameter, and approval signature is preserved for instant audit inspection or replay.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* 4-Column Grid with 3D Depth */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 perspective-container">
-            {/* Segment 1: Small Businesses */}
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card flex flex-col justify-between clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-10 h-10 rounded-panel bg-sage-light border border-sage-border flex items-center justify-center text-sage-dark mb-4">
-                  <Building className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-extrabold text-ink">Small Businesses</h3>
-                <p className="text-xs font-bold text-sage-dark mt-0.5 mb-3">Automate without hiring specialists</p>
-                <ul className="space-y-2 text-xs text-ink-muted font-medium mb-6">
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>No-code natural language agent setup</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Pre-built templates for invoices &amp; leads</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Default safe sandboxes that prevent errors</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Transparent monthly run budgets</span>
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/dashboard"
-                className="text-xs font-bold text-plum-deep hover:underline flex items-center gap-1 min-h-[48px] clay-card-3d-content"
-              >
-                <span>Browse Small Business Templates</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+          {/* Varied Segment List Table */}
+          <div id="solutions" className="pt-8 border-t border-border">
+            <div className="mb-6">
+              <span className="text-xs font-mono text-ink-muted block mb-1">Who builds with Qwenton</span>
+              <h3 className="text-lg font-medium text-ink">Structured for teams at every stage</h3>
             </div>
 
-            {/* Segment 2: Agencies */}
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card flex flex-col justify-between clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-10 h-10 rounded-panel bg-plum-light border border-plum-border flex items-center justify-center text-plum-deep mb-4">
-                  <Briefcase className="w-5 h-5" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border border-border rounded-panel overflow-hidden divide-y md:divide-y-0 md:divide-x divide-border bg-canvas">
+              {[
+                {
+                  team: 'Small teams',
+                  focus: 'No-code agent setup',
+                  detail: 'Pre-built templates for invoice checks, inbound triage, and safe sandbox caps.',
+                },
+                {
+                  team: 'Agencies',
+                  focus: 'Isolated client workspaces',
+                  detail: 'Exportable client workflows with separate tenant keys and per-client cost tracking.',
+                },
+                {
+                  team: 'Operations',
+                  focus: 'Cross-department swarms',
+                  detail: 'Coordinated agents bridging Sales, Support, and Finance under RBAC.',
+                },
+                {
+                  team: 'Engineering',
+                  focus: 'Code and MCP extensibility',
+                  detail: 'TypeScript or Python transforms, webhook listeners, and OpenTelemetry export.',
+                },
+              ].map((row) => (
+                <div key={row.team} className="p-5 flex flex-col justify-between bg-surface-white">
+                  <div>
+                    <div className="text-sm font-medium text-ink">{row.team}</div>
+                    <div className="text-xs font-mono text-primary-deep mt-1">{row.focus}</div>
+                    <p className="text-xs text-ink-muted mt-3 leading-relaxed">{row.detail}</p>
+                  </div>
+                  <Link
+                    href="/dashboard"
+                    className="mt-4 text-xs font-medium text-ink hover:text-primary inline-flex items-center gap-1 py-1"
+                  >
+                    <span>Explore setup</span>
+                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </Link>
                 </div>
-                <h3 className="text-lg font-extrabold text-ink">Agencies &amp; Consultancies</h3>
-                <p className="text-xs font-bold text-plum-deep mt-0.5 mb-3">Operate client workflows profitably</p>
-                <ul className="space-y-2 text-xs text-ink-muted font-medium mb-6">
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Isolated multi-tenant workspaces</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Exportable white-label workflow templates</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Per-client token &amp; API cost attribution</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Strict cross-tenant security boundaries</span>
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/dashboard"
-                className="text-xs font-bold text-plum-deep hover:underline flex items-center gap-1 min-h-[48px] clay-card-3d-content"
-              >
-                <span>Explore Agency Solutions</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            {/* Segment 3: Growing Companies */}
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card flex flex-col justify-between clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-10 h-10 rounded-panel bg-sage-light border border-sage-border flex items-center justify-center text-sage-dark mb-4">
-                  <TrendingUp className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-extrabold text-ink">Growing Companies</h3>
-                <p className="text-xs font-bold text-sage-dark mt-0.5 mb-3">Coordinate cross-department swarms</p>
-                <ul className="space-y-2 text-xs text-ink-muted font-medium mb-6">
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Multi-agent swarms for Sales, Support, Ops</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Server-enforced Approval Firewall</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Shared Knowledge Hub with permissions</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Role-Based Access Control (RBAC)</span>
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/dashboard"
-                className="text-xs font-bold text-plum-deep hover:underline flex items-center gap-1 min-h-[48px] clay-card-3d-content"
-              >
-                <span>Scale Your Workforce</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            {/* Segment 4: Developers & Engineers */}
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card flex flex-col justify-between clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-10 h-10 rounded-panel bg-plum-light border border-plum-border flex items-center justify-center text-plum-deep mb-4">
-                  <Code2 className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-extrabold text-ink">Developers &amp; Engineers</h3>
-                <p className="text-xs font-bold text-plum-deep mt-0.5 mb-3">Extensibility &amp; code-level control</p>
-                <ul className="space-y-2 text-xs text-ink-muted font-medium mb-6">
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>TypeScript and Python sandbox nodes</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Native Model Context Protocol (MCP) tools</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>Webhook triggers &amp; REST API dispatch</span>
-                  </li>
-                  <li className="flex items-start gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-dark shrink-0 mt-0.5" />
-                    <span>OpenTelemetry traces &amp; execution replay</span>
-                  </li>
-                </ul>
-              </div>
-              <Link
-                href="/dashboard"
-                className="text-xs font-bold text-plum-deep hover:underline flex items-center gap-1 min-h-[48px] clay-card-3d-content"
-              >
-                <span>View Developer Documentation</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* -------------------------------------------------------------------------
-          SECTION 6: TRUST, GOVERNANCE & SECURITY ARCHITECTURE
-          ------------------------------------------------------------------------- */}
-      <section id="governance" className="py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <span className="text-xs font-mono font-bold text-sage-dark uppercase tracking-wider block mb-2">
-              ENTERPRISE GOVERNANCE BY DESIGN
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight">
-              Autonomous Power with Absolute Human Control
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-ink-muted">
-              Most AI agent tools are reckless black boxes that execute unverified mutations directly to external systems. Qwenton enforces safety at the infrastructure layer.
-            </p>
-          </div>
-
-          {/* 3 Pillars of Security Architecture with 3D Depth */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 perspective-container">
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-10 h-10 rounded-control bg-sage-light text-sage-dark flex items-center justify-center mb-4">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-extrabold text-ink mb-2">The Human Approval Firewall</h3>
-                <p className="text-xs text-ink-muted leading-relaxed">
-                  External actions (sending emails, modifying databases, charging cards) are halted at the server boundary. Generates an immutable SHA-256 payload digest. Configurable approval routing via dashboard, Slack, or email.
-                </p>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-10 h-10 rounded-control bg-plum-light text-plum-deep flex items-center justify-center mb-4">
-                  <Lock className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-extrabold text-ink mb-2">Multi-Tenant Isolation &amp; RBAC</h3>
-                <p className="text-xs text-ink-muted leading-relaxed">
-                  Strict tenant separation enforced in database rules and server authorization; never trusts client-supplied workspace IDs. 6 granular roles (`Owner`, `Admin`, `Builder`, `Operator`, `Approver`, `Viewer`). Zero credential leakage.
-                </p>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card clay-card-3d">
-              <div className="clay-card-3d-content">
-                <div className="w-10 h-10 rounded-control bg-surface-inset text-ink flex items-center justify-center mb-4">
-                  <Server className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-extrabold text-ink mb-2">Explainable Audit Traces &amp; Replays</h3>
-                <p className="text-xs text-ink-muted leading-relaxed">
-                  Every agent action, prompt input, retrieved knowledge document, and tool invocation is logged in an immutable execution trace. Idempotency keys prevent duplicate execution. Instant rollback with one click.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------------------------------------------------------
-          SECTION 7: MEASURABLE BUSINESS IMPACT & PERFORMANCE
-          ------------------------------------------------------------------------- */}
-      <section className="py-14 bg-surface-panel border-y border-border-subtle">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center perspective-container">
-            <div className="p-4 rounded-card bg-surface-white border border-border-subtle shadow-clay-button-subtle clay-card-3d">
-              <div className="text-3xl sm:text-4xl font-extrabold text-plum-deep font-mono clay-card-3d-content">99.8%</div>
-              <p className="text-xs font-bold text-ink mt-1 clay-card-3d-content">Action Accuracy</p>
-              <span className="text-[11px] text-ink-muted clay-card-3d-content">Enforced by Approval Firewall</span>
-            </div>
-            <div className="p-4 rounded-card bg-surface-white border border-border-subtle shadow-clay-button-subtle clay-card-3d">
-              <div className="text-3xl sm:text-4xl font-extrabold text-sage-dark font-mono clay-card-3d-content">&lt; 1.8s</div>
-              <p className="text-xs font-bold text-ink mt-1 clay-card-3d-content">Avg Swarm Execution</p>
-              <span className="text-[11px] text-ink-muted clay-card-3d-content">Parallel sub-agent delegation</span>
-            </div>
-            <div className="p-4 rounded-card bg-surface-white border border-border-subtle shadow-clay-button-subtle clay-card-3d">
-              <div className="text-3xl sm:text-4xl font-extrabold text-plum-deep font-mono clay-card-3d-content">100%</div>
-              <p className="text-xs font-bold text-ink mt-1 clay-card-3d-content">Auditability</p>
-              <span className="text-[11px] text-ink-muted clay-card-3d-content">Cryptographic action logs</span>
-            </div>
-            <div className="p-4 rounded-card bg-surface-white border border-border-subtle shadow-clay-button-subtle clay-card-3d">
-              <div className="text-3xl sm:text-4xl font-extrabold text-sage-dark font-mono clay-card-3d-content">0</div>
-              <p className="text-xs font-bold text-ink mt-1 clay-card-3d-content">Unapproved Side Effects</p>
-              <span className="text-[11px] text-ink-muted clay-card-3d-content">Across 500k+ runs</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------------------------------------------------------
-          SECTION 8: TRANSPARENT INTERACTIVE PRICING TIERS (WITH 3D TILT)
+          8. TRANSPARENT PRICING
           ------------------------------------------------------------------------- */}
       <section id="pricing" className="py-16 sm:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <span className="text-xs font-mono font-bold text-plum uppercase tracking-wider block mb-2">
-              TRANSPARENT VALUE
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight">
-              Predictable Pricing for Autonomous Scale
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-ink-muted">
-              Choose the plan that fits your current operational scale. Upgrade or adjust anytime.
-            </p>
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-mono text-primary-deep block mb-2">Pricing</span>
+              <h2
+                className="font-display font-medium text-ink tracking-[-0.025em]"
+                style={{ fontSize: 'var(--text-xl)' }}
+              >
+                Predictable pricing as workflows scale
+              </h2>
+            </div>
 
-            {/* Billing Toggle Switcher with 48px touch targets */}
-            <div className="mt-6 inline-flex items-center p-1 rounded-control bg-surface-panel border border-border-subtle shadow-clay-inset">
+            <div className="inline-flex items-center p-1 rounded-control bg-surface-inset border border-border self-start">
               <button
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
-                className={`px-4 py-2.5 rounded-control text-xs sm:text-sm font-bold transition-all min-h-[48px] select-none ${
+                className={`px-3.5 py-2 rounded-[6px] text-xs font-medium transition-colors min-h-[38px] ${
                   billingCycle === 'monthly'
-                    ? 'bg-surface-white text-ink shadow-clay-button-subtle border border-border-subtle'
+                    ? 'bg-surface-white text-ink shadow-clay-button-subtle'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                Monthly Billing
+                Monthly
               </button>
               <button
                 type="button"
                 onClick={() => setBillingCycle('annual')}
-                className={`px-4 py-2.5 rounded-control text-xs sm:text-sm font-bold transition-all min-h-[48px] flex items-center gap-1.5 select-none ${
+                className={`px-3.5 py-2 rounded-[6px] text-xs font-medium transition-colors min-h-[38px] flex items-center gap-1.5 ${
                   billingCycle === 'annual'
-                    ? 'bg-primary text-white shadow-clay-button'
+                    ? 'bg-surface-white text-ink shadow-clay-button-subtle'
                     : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                <span>Annual Billing</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-sage-light text-sage-dark font-bold">
-                  Save 20%
-                </span>
+                <span>Annual</span>
+                <span className="text-[11px] font-mono text-sage-dark">-20%</span>
               </button>
             </div>
           </div>
 
-          {/* Pricing Grid with 3D Depth */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 perspective-container">
-            {/* Starter Plan */}
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card flex flex-col justify-between clay-card-3d">
-              <div className="clay-card-3d-content">
-                <span className="text-xs font-mono font-bold text-ink-muted uppercase block mb-1">STARTER</span>
-                <div className="text-3xl font-extrabold text-ink">$0</div>
-                <p className="text-xs text-ink-muted mt-1 mb-4">Free forever for solo exploration</p>
-                <ul className="space-y-2.5 text-xs text-ink font-medium mb-6">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>2 active agents</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>100 runs per month</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Agent Studio Natural Builder</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Standard Community Support</span>
-                  </li>
-                </ul>
-              </div>
-              <Link href="/dashboard" className="clay-card-3d-content">
-                <Button variant="outline" size="md" className="w-full min-h-[48px] font-bold">
-                  Get Started Free
-                </Button>
-              </Link>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                name: 'Starter',
+                price: '$0',
+                period: 'Forever free',
+                desc: 'Explore Agent Studio and test workflows in sandbox mode.',
+                features: ['2 active agents', '100 runs per month', 'Natural-language builder', 'Community support'],
+                cta: 'Start free',
+                href: '/dashboard',
+                featured: false,
+              },
+              {
+                name: 'Pro team',
+                price: billingCycle === 'annual' ? '$39' : '$49',
+                period: 'per month',
+                desc: 'For teams deploying visual workflows and Approval Firewalls.',
+                features: [
+                  '10 active agents',
+                  '5,000 runs per month',
+                  'Visual Workflow Graph',
+                  'Approval Firewall gates',
+                  '1 GB Knowledge Hub',
+                ],
+                cta: 'Start 14-day trial',
+                href: '/dashboard',
+                featured: true,
+              },
+              {
+                name: 'Business',
+                price: billingCycle === 'annual' ? '$119' : '$149',
+                period: 'per month',
+                desc: 'Coordinate multi-department swarms and client workspaces.',
+                features: [
+                  'Unlimited agents',
+                  '25,000 runs per month',
+                  'Multi-agent swarms',
+                  '5 isolated client spaces',
+                  'Role-based access control',
+                ],
+                cta: 'Upgrade to Business',
+                href: '/dashboard',
+                featured: false,
+              },
+              {
+                name: 'Enterprise',
+                price: 'Custom',
+                period: 'Annual contract',
+                desc: 'Dedicated VPC deployment, custom quotas, and SAML SSO.',
+                features: [
+                  'Custom run and token caps',
+                  'Dedicated VPC or on-prem',
+                  'SAML SSO and SCIM',
+                  '99.9% uptime SLA',
+                ],
+                cta: 'Contact sales',
+                href: '/login',
+                featured: false,
+              },
+            ].map((tier) => (
+              <div
+                key={tier.name}
+                className={`p-6 rounded-panel bg-surface-white flex flex-col justify-between border ${
+                  tier.featured ? 'border-primary' : 'border-border'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-ink">{tier.name}</span>
+                    {tier.featured && (
+                      <span className="text-[11px] font-mono text-primary-deep">Recommended</span>
+                    )}
+                  </div>
 
-            {/* Pro Plan */}
-            <div className="p-6 rounded-card bg-surface-white border-2 border-plum shadow-clay-card flex flex-col justify-between relative clay-card-3d">
-              <div className="absolute -top-3 right-4 clay-card-3d-badge">
-                <Badge variant="default" className="bg-primary text-white border-none shadow-clay-button">
-                  MOST POPULAR
-                </Badge>
-              </div>
-              <div className="clay-card-3d-content">
-                <span className="text-xs font-mono font-bold text-plum uppercase block mb-1">PRO TEAM</span>
-                <div className="text-3xl font-extrabold text-ink">
-                  {billingCycle === 'annual' ? '$39' : '$49'}
-                  <span className="text-xs font-normal text-ink-muted">/month</span>
+                  <div className="mt-4 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-display font-medium text-ink tabular-nums">
+                      {tier.price}
+                    </span>
+                    <span className="text-xs text-ink-muted">{tier.period}</span>
+                  </div>
+
+                  <p className="text-xs text-ink-muted mt-2 mb-5 leading-relaxed">{tier.desc}</p>
+
+                  <ul className="space-y-2.5 text-xs text-ink mb-6">
+                    {tier.features.map((feat) => (
+                      <li key={feat} className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-sage-dark shrink-0" strokeWidth={1.5} />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <p className="text-xs text-ink-muted mt-1 mb-4">For agile teams and serious workflows</p>
-                <ul className="space-y-2.5 text-xs text-ink font-medium mb-6">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>10 active agents</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>5,000 runs per month</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Workflow Studio visual canvas</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Human Approval Firewall</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>1 GB Knowledge Hub memory</span>
-                  </li>
-                </ul>
-              </div>
-              <Link href="/dashboard" className="clay-card-3d-content">
-                <Button size="md" className="w-full min-h-[48px] font-bold">
-                  Start 14-Day Pro Trial
-                </Button>
-              </Link>
-            </div>
 
-            {/* Team Plan */}
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card flex flex-col justify-between clay-card-3d">
-              <div className="clay-card-3d-content">
-                <span className="text-xs font-mono font-bold text-sage-dark uppercase block mb-1">BUSINESS SCALE</span>
-                <div className="text-3xl font-extrabold text-ink">
-                  {billingCycle === 'annual' ? '$119' : '$149'}
-                  <span className="text-xs font-normal text-ink-muted">/month</span>
-                </div>
-                <p className="text-xs text-ink-muted mt-1 mb-4">For multi-department swarms &amp; agencies</p>
-                <ul className="space-y-2.5 text-xs text-ink font-medium mb-6">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Unlimited active agents</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>25,000 runs per month</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Multi-Agent Workforce Swarms</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>5 isolated client workspaces</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Role-Based Access Control (RBAC)</span>
-                  </li>
-                </ul>
+                <Link href={tier.href}>
+                  <Button
+                    variant={tier.featured ? 'primary' : 'outline'}
+                    size="md"
+                    className="w-full min-h-[44px]"
+                  >
+                    {tier.cta}
+                  </Button>
+                </Link>
               </div>
-              <Link href="/dashboard" className="clay-card-3d-content">
-                <Button size="md" className="w-full min-h-[48px] font-bold">
-                  Upgrade to Business
-                </Button>
-              </Link>
-            </div>
-
-            {/* Enterprise Plan */}
-            <div className="p-6 rounded-card bg-surface-white border border-border-subtle shadow-clay-card flex flex-col justify-between clay-card-3d">
-              <div className="clay-card-3d-content">
-                <span className="text-xs font-mono font-bold text-ink-muted uppercase block mb-1">ENTERPRISE VPC</span>
-                <div className="text-3xl font-extrabold text-ink">Custom</div>
-                <p className="text-xs text-ink-muted mt-1 mb-4">Dedicated VPC, custom SLA, and MCP connectors</p>
-                <ul className="space-y-2.5 text-xs text-ink font-medium mb-6">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Custom run &amp; token quotas</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>Dedicated VPC / On-Premise deploy</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>SAML/SSO &amp; SCIM provisioning</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-sage-dark" />
-                    <span>99.9% Uptime SLA &amp; Support Lead</span>
-                  </li>
-                </ul>
-              </div>
-              <Link href="/login" className="clay-card-3d-content">
-                <Button variant="secondary" size="md" className="w-full min-h-[48px] font-bold">
-                  Contact Enterprise Sales
-                </Button>
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* -------------------------------------------------------------------------
-          SECTION 9: FREQUENTLY ASKED QUESTIONS (FAQ ACCORDION)
+          9. FREQUENTLY ASKED QUESTIONS
           ------------------------------------------------------------------------- */}
-      <section id="faq" className="py-16 sm:py-24 bg-surface-panel border-y border-border-subtle">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <span className="text-xs font-mono font-bold text-plum uppercase tracking-wider block mb-2">
-              FREQUENTLY ASKED QUESTIONS
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight">
-              Enterprise Trust &amp; Safety Clarifications
+      <section id="faq" className="py-16 sm:py-24 bg-surface-white border-y border-border">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div>
+            <span className="text-xs font-mono text-primary-deep block mb-2">Questions</span>
+            <h2
+              className="font-display font-medium text-ink tracking-[-0.025em]"
+              style={{ fontSize: 'var(--text-xl)' }}
+            >
+              Architecture and governance details
             </h2>
-            <p className="mt-3 text-sm text-ink-muted">
-              Everything you need to know about our human firewall, model flexibility, and platform boundaries.
-            </p>
           </div>
 
-          {/* Accordion List */}
-          <div className="space-y-3">
+          <div className="divide-y divide-border border-y border-border">
             {faqs.map((faq, index) => {
               const isOpen = openFaq === index;
               return (
-                <div
-                  key={index}
-                  className="rounded-panel bg-surface-white border border-border-subtle shadow-clay-button-subtle overflow-hidden transition-all"
-                >
+                <div key={faq.q}>
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-ink hover:text-plum transition-colors min-h-[48px] select-none"
+                    className="w-full py-4 text-left flex items-center justify-between gap-4 font-medium text-sm sm:text-base text-ink hover:text-primary transition-colors min-h-[52px]"
                     aria-expanded={isOpen}
                   >
                     <span>{faq.q}</span>
-                    <div className="w-7 h-7 rounded-full bg-surface-panel border border-border-subtle flex items-center justify-center shrink-0">
-                      {isOpen ? <ChevronUp className="w-4 h-4 text-plum" /> : <ChevronDown className="w-4 h-4 text-ink-muted" />}
-                    </div>
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.5} />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.5} />
+                    )}
                   </button>
                   {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-ink-muted leading-relaxed border-t border-border-subtle/50 pt-3">
+                    <div className="pb-5 text-sm text-ink-muted leading-relaxed">
                       {faq.a}
                     </div>
                   )}
@@ -1362,157 +1070,99 @@ export default function LandingPage() {
       </section>
 
       {/* -------------------------------------------------------------------------
-          SECTION 10: FINAL CONVERSION STAGE & FOOTER
+          10. CLOSING CTA & FOOTER
           ------------------------------------------------------------------------- */}
-      <section className="py-16 sm:py-24">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center perspective-container">
-          {/* Raised Clay CTA Banner with 3D Depth */}
-          <div className="p-8 sm:p-14 rounded-hero bg-surface-white border border-border-subtle shadow-clay-card clay-card-3d">
-            <div className="clay-card-3d-content">
-              <span className="text-xs font-mono font-bold text-sage-dark uppercase tracking-wider block mb-3">
-                DEPLOY YOUR WORKFORCE TODAY
-              </span>
-              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-ink tracking-tight max-w-2xl mx-auto leading-tight">
-                Ready to Orchestrate Your Autonomous AI Workforce?
+      <section className="py-16 sm:py-20">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="paper-surface p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="max-w-xl">
+              <h2
+                className="font-display font-medium text-ink tracking-[-0.025em]"
+                style={{ fontSize: 'var(--text-xl)' }}
+              >
+                Start building governed agent workflows
               </h2>
-              <p className="mt-4 text-sm sm:text-base text-ink-muted max-w-xl mx-auto leading-relaxed">
-                Join forward-thinking businesses and agile teams deploying reliable, governed AI agents today. Get started in minutes with zero credit card required.
+              <p className="mt-2 text-sm sm:text-base text-ink-muted">
+                Test agents in sandbox mode with zero credit card required.
               </p>
+            </div>
 
-              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link href="/dashboard" className="w-full sm:w-auto">
-                  <Button size="lg" className="w-full sm:w-auto min-h-[48px] text-base px-8 font-bold">
-                    Launch Free Workspace →
-                  </Button>
-                </Link>
-                <Link href="/login" className="w-full sm:w-auto">
-                  <Button variant="secondary" size="lg" className="w-full sm:w-auto min-h-[48px] text-base px-6 font-bold">
-                    Schedule Platform Demo
-                  </Button>
-                </Link>
-              </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+              <Link href="/dashboard">
+                <Button size="lg" className="w-full sm:w-auto min-h-[46px] px-6">
+                  Open workspace
+                </Button>
+              </Link>
+              <Link href="/login">
+                <Button variant="outline" size="lg" className="w-full sm:w-auto min-h-[46px] px-6">
+                  Sign in
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Global Footer */}
-      <footer className="mt-auto bg-surface-panel border-t border-border-subtle pt-12 pb-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-border-subtle">
-            {/* Col 1: Brand & Status */}
-            <div className="col-span-2">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 rounded-control bg-primary text-white flex items-center justify-center font-bold text-sm">
-                  Q
-                </div>
-                <span className="font-extrabold text-lg text-ink">Qwenton</span>
+      <footer className="mt-auto bg-surface-white border-t border-border py-12">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-10 border-b border-border">
+            <div className="col-span-2 space-y-3">
+              <div className="flex items-center gap-2">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="2" width="20" height="20" rx="5" fill="#22283A" />
+                  <rect x="7" y="7" width="6" height="6" rx="1.5" fill="#F7F8FC" />
+                  <rect x="13" y="13" width="4" height="4" rx="1" fill="#2B59FF" />
+                </svg>
+                <span className="font-display font-semibold text-base text-ink">Qwenton</span>
               </div>
-              <p className="text-xs text-ink-muted leading-relaxed max-w-sm mb-4">
-                The enterprise workforce platform to design, deploy, and govern autonomous AI agent swarms with human approval firewalls.
+              <p className="text-xs text-ink-muted leading-relaxed max-w-xs">
+                Workspace to build AI agents, automate business workflows, and enforce human approvals on sensitive mutations.
               </p>
-              <div className="flex items-center gap-2 text-xs font-mono text-sage-dark font-bold">
-                <span className="w-2 h-2 rounded-full bg-sage-deep animate-pulse" />
-                <span>All Systems Operational (99.98% uptime)</span>
+              <div className="flex items-center gap-2 text-xs font-mono text-sage-dark tabular-nums">
+                <span className="w-2 h-2 rounded-full bg-sage" />
+                <span>All systems operational · 99.98% uptime</span>
               </div>
             </div>
 
-            {/* Col 2: Platform */}
             <div>
-              <span className="text-xs font-mono font-bold text-ink uppercase block mb-3">PLATFORM</span>
+              <div className="text-xs font-medium text-ink mb-3">Platform</div>
               <ul className="space-y-2 text-xs text-ink-muted">
-                <li>
-                  <a href="#pillars" className="hover:text-ink">
-                    Agent Studio
-                  </a>
-                </li>
-                <li>
-                  <a href="#pillars" className="hover:text-ink">
-                    Workflow Studio (3D)
-                  </a>
-                </li>
-                <li>
-                  <a href="#pillars" className="hover:text-ink">
-                    Workforce Swarms
-                  </a>
-                </li>
-                <li>
-                  <a href="#pillars" className="hover:text-ink">
-                    Approval Firewall
-                  </a>
-                </li>
-                <li>
-                  <Link href="/files" className="hover:text-ink">
-                    Knowledge Hub
-                  </Link>
-                </li>
+                <li><a href="#platform" className="hover:text-ink">Agent studio</a></li>
+                <li><a href="#platform" className="hover:text-ink">Workflow graph</a></li>
+                <li><a href="#platform" className="hover:text-ink">Workforce swarms</a></li>
+                <li><a href="#platform" className="hover:text-ink">Approval firewall</a></li>
               </ul>
             </div>
 
-            {/* Col 3: Solutions */}
             <div>
-              <span className="text-xs font-mono font-bold text-ink uppercase block mb-3">SOLUTIONS</span>
+              <div className="text-xs font-medium text-ink mb-3">Product</div>
               <ul className="space-y-2 text-xs text-ink-muted">
-                <li>
-                  <a href="#solutions" className="hover:text-ink">
-                    Small Businesses
-                  </a>
-                </li>
-                <li>
-                  <a href="#solutions" className="hover:text-ink">
-                    Agencies
-                  </a>
-                </li>
-                <li>
-                  <a href="#solutions" className="hover:text-ink">
-                    Growing Teams
-                  </a>
-                </li>
-                <li>
-                  <a href="#solutions" className="hover:text-ink">
-                    Developers
-                  </a>
-                </li>
-                <li>
-                  <a href="#workflows" className="hover:text-ink">
-                    Sales &amp; Support Ops
-                  </a>
-                </li>
+                <li><a href="#studio-demo" className="hover:text-ink">Live sandbox</a></li>
+                <li><a href="#workflows" className="hover:text-ink">Templates</a></li>
+                <li><a href="#pricing" className="hover:text-ink">Pricing</a></li>
+                <li><a href="#faq" className="hover:text-ink">FAQ</a></li>
               </ul>
             </div>
 
-            {/* Col 4: Resources & Legal */}
             <div>
-              <span className="text-xs font-mono font-bold text-ink uppercase block mb-3">RESOURCES &amp; TRUST</span>
+              <div className="text-xs font-medium text-ink mb-3">Legal</div>
               <ul className="space-y-2 text-xs text-ink-muted">
-                <li>
-                  <Link href="/privacy" className="hover:text-ink">
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms" className="hover:text-ink">
-                    Terms of Service
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/dashboard" className="hover:text-ink">
-                    Documentation
-                  </Link>
-                </li>
-                <li>
-                  <a href="#governance" className="hover:text-ink">
-                    Trust Center
-                  </a>
-                </li>
+                <li><Link href="/privacy" className="hover:text-ink">Privacy Policy</Link></li>
+                <li><Link href="/terms" className="hover:text-ink">Terms of Service</Link></li>
+                <li><a href="#governance" className="hover:text-ink">Security</a></li>
               </ul>
             </div>
           </div>
 
-          {/* Bottom Bar with 3-Colour Zero-Black Guarantee */}
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-muted font-mono">
-            <span>&copy; 2026 Qwenton AI, Inc. All rights reserved.</span>
-            <span>Built with Warm Ivory, Muted Sage &amp; Dusty Plum. Zero Black Guarantee.</span>
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-light">
+            <span>&copy; 2026 Qwenton Inc. All rights reserved.</span>
+            <span className="font-mono">Paper &amp; Cobalt UI</span>
           </div>
         </div>
       </footer>

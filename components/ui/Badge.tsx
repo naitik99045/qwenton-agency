@@ -6,20 +6,19 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function Badge({ className, variant = 'default', children, ...props }: BadgeProps) {
-  // Blueprint Section 02 3-Colour Palette
   const variantStyles = {
-    default: 'bg-primary/10 text-primary border-primary/25',
+    default: 'bg-primary-light text-primary-deep border-cobalt-border',
     success: 'bg-sage-light text-sage-dark border-sage-border',
-    amber: 'bg-sage-light text-sage-deep border-sage-border',
-    danger: 'bg-plum-light text-plum-deep border-plum-border',
+    amber: 'bg-[#FAF3E6] text-[#8E5B12] border-[#8E5B12]/20',
+    danger: 'bg-[#FDF2F2] text-[#9B2C2C] border-[#9B2C2C]/20',
     info: 'bg-surface-panel text-ink-muted border-border',
-    outline: 'bg-surface text-ink border-border',
+    outline: 'bg-surface-white text-ink border-border-strong',
   };
 
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border shadow-xs select-none',
+        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[6px] text-xs font-mono font-medium border select-none tabular-nums',
         variantStyles[variant],
         className
       )}

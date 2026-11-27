@@ -10,12 +10,12 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-sans)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['var(--font-sans)', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
         display: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       colors: {
-        // Blueprint 3-Colour Design Tokens: Warm Ivory, Muted Sage, Dusty Plum (Section 02)
+        // Paper + Cobalt Design System (qwenton-ui Theme B + unslop tokens)
         canvas: 'var(--canvas-cream)',
         surface: {
           DEFAULT: 'var(--surface-white)',
@@ -34,56 +34,66 @@ const config: Config = {
           deep: 'var(--brand-primary-deep)',
           light: 'var(--brand-primary-light)',
         },
-        // 1. Warm Ivory Family (#F4F0E8)
-        ivory: {
-          DEFAULT: '#F4F0E8',
-          canvas: '#F4F0E8',
-          card: '#FCFAF6',
-          panel: '#FAF7F2',
-          well: '#EDE8DE',
-          border: '#DED8CD',
+        cobalt: {
+          DEFAULT: '#2B59FF',
+          deep: '#1E44D6',
+          light: '#EEF2FF',
+          border: 'rgba(43, 89, 255, 0.24)',
         },
-        // 2. Muted Sage Family (#8FA99A)
+        paper: {
+          DEFAULT: '#F7F8FC',
+          card: '#FFFFFF',
+          panel: '#F2F4FA',
+          well: '#EEF1F7',
+        },
+        // Semantic Verified / Positive Ramp (Muted Forest Sage)
         sage: {
-          DEFAULT: '#8FA99A',
-          deep: '#587363',
-          dark: '#3A5245',
-          light: '#EAF0EC',
-          border: '#B9C9C0',
-          hover: '#7E9A8B',
-          active: '#6A8777',
+          DEFAULT: '#3D8B68',
+          deep: '#24684B',
+          dark: '#1B523A',
+          light: '#EAF4EF',
+          border: 'rgba(36, 104, 75, 0.22)',
+          hover: '#2E7858',
+          active: '#24684B',
         },
-        // 3. Dusty Plum Family (#80627D)
+        // Backward-compatible semantic aliases mapped cleanly onto Paper + Cobalt
+        ivory: {
+          DEFAULT: '#F7F8FC',
+          canvas: '#F7F8FC',
+          card: '#FFFFFF',
+          panel: '#F2F4FA',
+          well: '#EEF1F7',
+          border: 'rgba(34, 40, 58, 0.09)',
+        },
         plum: {
-          DEFAULT: '#80627D',
-          deep: '#5E445B',
-          dark: '#3C2A3A',
-          light: '#F5EFF4',
-          border: '#C4B5C1',
-          hover: '#6E526B',
-          active: '#5E445B',
+          DEFAULT: '#2B59FF',
+          deep: '#1E44D6',
+          dark: '#22283A',
+          light: '#EEF2FF',
+          border: 'rgba(43, 89, 255, 0.24)',
+          hover: '#1E44D6',
+          active: '#1838B5',
         },
-        // Mapped tokens strictly adhering to 3-colour palette
         linen: {
-          DEFAULT: '#F4F0E8',
-          light: '#FAF7F2',
-          dark: '#EDE8DE',
-          border: '#DED8CD',
+          DEFAULT: '#F7F8FC',
+          light: '#F2F4FA',
+          dark: '#EEF1F7',
+          border: 'rgba(34, 40, 58, 0.09)',
         },
         moss: {
-          DEFAULT: '#587363',
-          deep: '#3A5245',
-          surface: '#EAF0EC',
-          muted: '#8FA99A',
-          light: '#8FA99A',
-          border: '#B9C9C0',
+          DEFAULT: '#24684B',
+          deep: '#1B523A',
+          surface: '#EAF4EF',
+          muted: '#3D8B68',
+          light: '#3D8B68',
+          border: 'rgba(36, 104, 75, 0.22)',
         },
         ochre: {
-          DEFAULT: '#80627D',
-          hover: '#6E526B',
-          deep: '#5E445B',
-          light: '#F5EFF4',
-          border: '#C4B5C1',
+          DEFAULT: '#2B59FF',
+          hover: '#1E44D6',
+          deep: '#1838B5',
+          light: '#EEF2FF',
+          border: 'rgba(43, 89, 255, 0.24)',
         },
         coral: {
           DEFAULT: 'var(--coral-approval)',
@@ -109,12 +119,12 @@ const config: Config = {
         },
       },
       borderRadius: {
-        control: '8px',     // Blueprint Section 02: 8px controls
-        panel: '12px',      // Blueprint Section 02: 12px panels
-        card: '16px',       // Blueprint Section 02: 16–18px cards
-        'card-lg': '18px',  // Blueprint Section 02: 16–18px cards
-        modal: '20px',      // Blueprint Section 02: 20px modal shells
-        hero: '24px',
+        control: '8px',
+        panel: '12px',
+        card: '14px',
+        'card-lg': '16px',
+        modal: '18px',
+        hero: '20px',
       },
       boxShadow: {
         'clay-card': 'var(--shadow-clay-card)',
@@ -124,7 +134,7 @@ const config: Config = {
         'clay-inset': 'var(--shadow-clay-inset)',
       },
       transitionDuration: {
-        clay: '180ms', // Blueprint Section 02: 120–200ms restrained motion
+        clay: '150ms',
       },
     },
   },
