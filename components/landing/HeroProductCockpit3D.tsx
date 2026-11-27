@@ -373,6 +373,8 @@ export function HeroProductCockpit3D() {
     window.addEventListener('resize', handleResize);
 
     let lastTime = performance.now();
+    const mountStart = performance.now();
+    let cycleClock = 0;
 
     const animate = (now: number) => {
       animId = requestAnimationFrame(animate);
@@ -384,11 +386,15 @@ export function HeroProductCockpit3D() {
       const currentSelected = selectedStageRef.current;
       const isApproved = approvedRef.current;
 
-      // Update slab highlight heights cleanly
+      // Smooth 3D entrance assembly on load + active slab lift
+      const loadElapsed = Math.min(1, (now - mountStart) / 800);
+      const loadEase = 1 - Math.pow(1 - loadElapsed, 3);
+
       slabMeshes.forEach((slab, idx) => {
         const isSel = idx === currentSelected;
-        const targetY = slab.userData.baseY + (isSel ? 0.09 : 0);
-        slab.position.y += (targetY - slab.position.y) * (reducedMotion ? 1 : 0.14);
+        const dropOffset = reducedMotion ? 0 : (1 - loadEase) * (0.45 + idx * 0.12);
+        const targetY = slab.userData.baseY + (isSel ? 0.09 : 0) + dropOffset;
+        slab.position.y += (targetY - slab.position.y) * (reducedMotion ? 1 : 0.16);
 
         const slabMat = baseMaterials[idx];
         const barMat = accentBars[idx].material as THREE.MeshStandardMaterial;
@@ -407,23 +413,26 @@ export function HeroProductCockpit3D() {
       gateArmGroup.rotation.x += (targetGateRot - gateArmGroup.rotation.x) * (reducedMotion ? 1 : 0.14);
       gateMat.color.setHex(isApproved ? SCENE_COLORS.sage : SCENE_COLORS.cobalt);
 
-      // Animate payload packet along path, stopping at gate (t = 0.66) unless approved
+      // Dynamic data packet patrol: travels continuously 01 -> 02 -> pauses at 03 Firewall unless approved
       if (reducedMotion) {
         packetProgress = isApproved ? 1.0 : 0.62;
+      } else if (isApproved) {
+        packetProgress = Math.min(1.0, packetProgress + delta * 0.45);
       } else {
-        const stopPoint = isApproved ? 1.0 : 0.61;
-        if (packetProgress < stopPoint) {
-          packetProgress = Math.min(stopPoint, packetProgress + delta * 0.28);
-        } else if (isApproved && packetProgress >= 1.0) {
-          packetProgress = 1.0;
-        }
+        // Patrol cleanly from 0.0 -> 0.61, pause 1.2s at Firewall checkpoint, then cycle again
+        cycleClock += delta;
+        const travelDur = 2.1;
+        const holdDur = 1.3;
+        const cyclePhase = cycleClock % (travelDur + holdDur);
+        packetProgress =
+          cyclePhase <= travelDur ? (cyclePhase / travelDur) * 0.61 : 0.61;
       }
 
       const pt = curve.getPointAt(THREE.MathUtils.clamp(packetProgress, 0, 1));
       packetMesh.position.set(pt.x, pt.y + 0.11, pt.z);
       packetMat.color.setHex(isApproved && packetProgress >= 0.96 ? SCENE_COLORS.sage : SCENE_COLORS.cobalt);
 
-      // Smooth cursor parallax
+      // Gentle ambient camera breathing & cursor tilt
       stageGroup.rotation.x += (targetRotX - stageGroup.rotation.x) * 0.1;
       stageGroup.rotation.y += (targetRotY - stageGroup.rotation.y) * 0.1;
 

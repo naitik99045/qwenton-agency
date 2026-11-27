@@ -19,6 +19,7 @@ const config: Config = {
         canvas: 'var(--canvas-cream)',
         surface: {
           DEFAULT: 'var(--surface-white)',
+          white: 'var(--surface-white)',
           pure: 'var(--surface-pure)',
           inset: 'var(--surface-inset)',
           panel: 'var(--surface-panel)',

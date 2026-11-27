@@ -183,11 +183,11 @@
     background-size: 32px 32px;
   }
 
-  /* Restrained Single Entrance (unslop spec: 1 easing curve, 6-10px rise, staggered <= 50ms) */
+  /* Restrained Entrance, Word-Rise & Scroll-Cue Keyframes (Auxify + Unslop) */
   @keyframes unslopEnter {
     0% {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(10px);
     }
     100% {
       opacity: 1;
@@ -195,27 +195,78 @@
     }
   }
 
+  @keyframes wordRise {
+    0% {
+      opacity: 0;
+      transform: translateY(115%);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0%);
+    }
+  }
+
+  @keyframes cueLineTravel {
+    0% {
+      transform: translateY(-100%);
+    }
+    50% {
+      transform: translateY(0%);
+    }
+    100% {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes verbCycleIn {
+    0% {
+      opacity: 0;
+      transform: translateY(70%);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0%);
+    }
+  }
+
+  .animate-word-rise {
+    display: inline-block;
+    animation: wordRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-cue-line {
+    animation: cueLineTravel 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  .animate-verb-in {
+    display: inline-block;
+    animation: verbCycleIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .animate-enter-1 {
-    animation: unslopEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+    animation: unslopEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
   }
 
   .animate-enter-2 {
-    animation: unslopEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
+    animation: unslopEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
   }
 
   .animate-enter-3 {
-    animation: unslopEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+    animation: unslopEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
   }
 
   .animate-enter-4 {
-    animation: unslopEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) 135ms both;
+    animation: unslopEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .animate-enter-1,
     .animate-enter-2,
     .animate-enter-3,
-    .animate-enter-4 {
+    .animate-enter-4,
+    .animate-word-rise,
+    .animate-cue-line,
+    .animate-verb-in {
       animation: none !important;
       transform: none !important;
       opacity: 1 !important;

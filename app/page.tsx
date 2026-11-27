@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Bot,
@@ -18,12 +18,32 @@ import {
   Server,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { BootPreloader3D } from '@/components/landing/BootPreloader3D';
+import { RevealSection } from '@/components/landing/RevealSection';
 import { HeroProductCockpit3D } from '@/components/landing/HeroProductCockpit3D';
 import { AllRounderStudioShowcase } from '@/components/landing/AllRounderStudioShowcase';
 import { ScrollProgressBar } from '@/components/landing/ScrollProgressBar';
 
+const ROTATING_VERBS = ['qualify leads', 'triage support', 'sync pipelines', 'govern every action'];
+const HERO_WORDS = ['Build', 'AI', 'agents', 'your', 'operations', 'team', 'actually', 'controls'];
+
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [bootFinished, setBootFinished] = useState(false);
+  const [verbIndex, setVerbIndex] = useState(0);
+
+  // Rotate hero capability verb cleanly every 2.8s (Auxify kinetic text pattern)
+  useEffect(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const timer = setInterval(() => {
+      setVerbIndex((prev) => (prev + 1) % ROTATING_VERBS.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, []);
 
   // Composition A: Interactive Platform Architecture Switcher
   const [activePillarIdx, setActivePillarIdx] = useState<number>(0);
@@ -309,12 +329,13 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans selection:bg-primary-light selection:text-primary-deep">
+      <BootPreloader3D onComplete={() => setBootFinished(true)} />
       <ScrollProgressBar />
 
       {/* -------------------------------------------------------------------------
           1. QUIET ARCHITECTURAL NAVIGATION
           ------------------------------------------------------------------------- */}
-      <header className="sticky top-0 z-50 w-full bg-surface-white/95 backdrop-blur-sm border-b border-border">
+      <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-border">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 select-none min-h-[44px]">
             {/* Crisp flat geometric mark (no gradient tile, no sparkle badge) */}
@@ -417,29 +438,51 @@ export default function LandingPage() {
       {/* -------------------------------------------------------------------------
           2. ASYMMETRIC 5/7 HERO + 3D ISOMETRIC PRODUCT COCKPIT
           ------------------------------------------------------------------------- */}
-      <section className="pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-border">
+      <section className="relative pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-border">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left 5 Columns: Crisp Editorial Positioning */}
-            <div className="lg:col-span-5 space-y-6 text-left">
+            {/* Left 5 Columns: Crisp Editorial Positioning with Word-Rise Reveal */}
+            <div className="lg:col-span-5 space-y-5 text-left">
               <div className="animate-enter-1 text-xs font-mono text-primary-deep">
                 Governed enterprise AI workforce
               </div>
 
               <h1
-                className="animate-enter-2 font-display font-medium text-ink tracking-[-0.03em] leading-[1.06]"
+                className="font-display font-medium text-ink tracking-[-0.03em] leading-[1.06]"
                 style={{ fontSize: 'var(--text-display)' }}
               >
-                Build AI agents your operations team actually controls
+                {HERO_WORDS.map((word, idx) => (
+                  <span key={`${word}-${idx}`} className="mr-[0.24em] inline-block overflow-hidden align-bottom pb-[0.06em]">
+                    <span
+                      className={bootFinished ? 'animate-word-rise' : 'inline-block'}
+                      style={{
+                        animationDelay: `${idx * 38}ms`,
+                      }}
+                    >
+                      {word}
+                    </span>
+                  </span>
+                ))}
               </h1>
 
-              <p className="animate-enter-3 text-base sm:text-lg text-ink-muted leading-[1.6] max-w-[36rem]">
-                Design multi-agent workflows in plain language, connect your business tools, and halt sensitive emails or database mutations behind a server-enforced Approval Firewall.
+              {/* Dynamic Rotating Capability Line (Auxify kinetic text pattern) */}
+              <div className="text-base sm:text-lg font-medium text-ink">
+                <span>Built to help teams </span>
+                <span
+                  key={verbIndex}
+                  className="text-primary font-medium animate-verb-in"
+                >
+                  {ROTATING_VERBS[verbIndex]}
+                </span>
+              </div>
+
+              <p className="animate-enter-3 text-sm sm:text-base text-ink-muted leading-[1.6] max-w-[34rem]">
+                Design multi-agent workflows in plain language, connect business tools, and halt sensitive emails or database mutations behind a server-enforced Approval Firewall.
               </p>
 
               <div className="animate-enter-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                 <Link href="/dashboard" className="sm:w-auto">
-                  <Button size="lg" className="w-full sm:w-auto min-h-[46px] px-6">
+                  <Button size="lg" className="w-full sm:w-auto min-h-[46px] px-6 text-white">
                     <span>Start building free</span>
                     <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
                   </Button>
@@ -451,7 +494,7 @@ export default function LandingPage() {
                 </a>
               </div>
 
-              <div className="animate-enter-4 pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-light font-mono">
+              <div className="animate-enter-4 pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-light font-mono">
                 <span>Sandboxed runs</span>
                 <span aria-hidden="true">·</span>
                 <span>Human firewall gates</span>
@@ -463,6 +506,17 @@ export default function LandingPage() {
             {/* Right 7 Columns: Interactive 3D Isometric Product Cockpit */}
             <div className="lg:col-span-7 animate-enter-3">
               <HeroProductCockpit3D />
+            </div>
+          </div>
+
+          {/* Architectural Scroll Cue Indicator */}
+          <div className="hidden lg:flex items-center justify-between pt-10 mt-6 border-t border-border/60 text-[11px] font-mono text-ink-light">
+            <span>Production security · Server-enforced firewall</span>
+            <div className="flex items-center gap-2.5" aria-hidden="true">
+              <span>Scroll</span>
+              <span className="relative block w-px h-6 overflow-hidden bg-border-strong">
+                <span className="animate-cue-line block w-full h-full bg-primary" />
+              </span>
             </div>
           </div>
         </div>
@@ -505,7 +559,7 @@ export default function LandingPage() {
           4. INTERACTIVE PRODUCT STUDIO SHOWCASE
           ------------------------------------------------------------------------- */}
       <section className="py-16 sm:py-24">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <RevealSection className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="max-w-2xl">
             <span className="text-xs font-mono text-primary-deep block mb-2">
               Live sandbox walkthrough
@@ -522,7 +576,7 @@ export default function LandingPage() {
           </div>
 
           <AllRounderStudioShowcase />
-        </div>
+        </RevealSection>
       </section>
 
       {/* -------------------------------------------------------------------------
@@ -709,7 +763,7 @@ export default function LandingPage() {
                       <span
                         className={`w-6 h-6 rounded-[6px] border flex items-center justify-center text-xs font-mono tabular-nums shrink-0 mt-0.5 ${
                           isStepActive
-                            ? 'bg-ink text-surface-white border-ink'
+                            ? 'bg-ink text-white border-ink'
                             : 'bg-surface-panel text-ink-muted border-border'
                         }`}
                       >
