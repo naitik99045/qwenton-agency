@@ -16,11 +16,17 @@ import {
   X,
   Lock,
   Server,
+  Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BootPreloader3D } from '@/components/landing/BootPreloader3D';
 import { RevealSection } from '@/components/landing/RevealSection';
-import { HeroProductCockpit3D } from '@/components/landing/HeroProductCockpit3D';
+import { CommandPalette } from '@/components/landing/CommandPalette';
+import {
+  HeroProductCockpit3D,
+  COCKPIT_SCENARIOS,
+  type CockpitScenarioId,
+} from '@/components/landing/HeroProductCockpit3D';
 import { AllRounderStudioShowcase } from '@/components/landing/AllRounderStudioShowcase';
 import { ScrollProgressBar } from '@/components/landing/ScrollProgressBar';
 
@@ -31,8 +37,10 @@ export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bootFinished, setBootFinished] = useState(false);
   const [verbIndex, setVerbIndex] = useState(0);
+  const [activeScenario, setActiveScenario] = useState<CockpitScenarioId>('proposal');
+  const [commandOpen, setCommandOpen] = useState(false);
 
-  // Rotate hero capability verb cleanly every 2.8s (Auxify kinetic text pattern)
+  // Rotate hero capability verb cleanly every 2.8s
   useEffect(() => {
     const reduced =
       typeof window !== 'undefined' &&
@@ -43,6 +51,18 @@ export default function LandingPage() {
       setVerbIndex((prev) => (prev + 1) % ROTATING_VERBS.length);
     }, 2800);
     return () => clearInterval(timer);
+  }, []);
+
+  // Global Cmd+K / Ctrl+K shortcut for interactive Command Palette
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   // Composition A: Interactive Platform Architecture Switcher
@@ -330,6 +350,11 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans selection:bg-primary-light selection:text-primary-deep">
       <BootPreloader3D onComplete={() => setBootFinished(true)} />
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onSelectScenario={setActiveScenario}
+      />
       <ScrollProgressBar />
 
       {/* -------------------------------------------------------------------------
@@ -338,7 +363,6 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-border">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 select-none min-h-[44px]">
-            {/* Crisp flat geometric mark (no gradient tile, no sparkle badge) */}
             <svg
               width="24"
               height="24"
@@ -374,7 +398,17 @@ export default function LandingPage() {
             </a>
           </nav>
 
-          <div className="hidden sm:flex items-center gap-4">
+          <div className="hidden sm:flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setCommandOpen(true)}
+              className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-control bg-surface-panel border border-border text-xs text-ink-muted hover:text-ink hover:border-border-strong transition-colors min-h-[38px]"
+              aria-label="Open command bar"
+            >
+              <Search className="w-3.5 h-3.5 text-ink-light" strokeWidth={1.5} />
+              <span>Scenarios</span>
+              <span className="keycap">⌘K</span>
+            </button>
             <Link
               href="/login"
               className="text-sm font-medium text-ink-muted hover:text-ink transition-colors py-2 px-2"
@@ -382,7 +416,7 @@ export default function LandingPage() {
               Sign in
             </Link>
             <Link href="/dashboard">
-              <Button size="md" className="min-h-[40px]">
+              <Button size="md" className="min-h-[40px] text-white">
                 Open workspace
               </Button>
             </Link>
@@ -441,14 +475,10 @@ export default function LandingPage() {
       <section className="relative pt-10 pb-14 sm:pt-16 sm:pb-20 border-b border-border">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left 5 Columns: Crisp Editorial Positioning with Word-Rise Reveal */}
+            {/* Left 5 Columns: Crisp Editorial Positioning + Live Scenario Switcher */}
             <div className="lg:col-span-5 space-y-5 text-left">
-              <div className="animate-enter-1 text-xs font-mono text-primary-deep">
-                Governed enterprise AI workforce
-              </div>
-
               <h1
-                className="font-display font-medium text-ink tracking-[-0.03em] leading-[1.06]"
+                className="font-display font-medium text-ink tracking-[-0.03em] leading-[1.06] text-balance"
                 style={{ fontSize: 'var(--text-display)' }}
               >
                 {HERO_WORDS.map((word, idx) => (
@@ -465,7 +495,7 @@ export default function LandingPage() {
                 ))}
               </h1>
 
-              {/* Dynamic Rotating Capability Line (Auxify kinetic text pattern) */}
+              {/* Dynamic Rotating Capability Line */}
               <div className="text-base sm:text-lg font-medium text-ink">
                 <span>Built to help teams </span>
                 <span
@@ -476,7 +506,7 @@ export default function LandingPage() {
                 </span>
               </div>
 
-              <p className="animate-enter-3 text-sm sm:text-base text-ink-muted leading-[1.6] max-w-[34rem]">
+              <p className="animate-enter-3 text-sm sm:text-base text-ink-muted leading-[1.6] max-w-[34rem] text-pretty">
                 Design multi-agent workflows in plain language, connect business tools, and halt sensitive emails or database mutations behind a server-enforced Approval Firewall.
               </p>
 
@@ -494,25 +524,46 @@ export default function LandingPage() {
                 </a>
               </div>
 
-              <div className="animate-enter-4 pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-light font-mono">
-                <span>Sandboxed runs</span>
-                <span aria-hidden="true">·</span>
-                <span>Human firewall gates</span>
-                <span aria-hidden="true">·</span>
-                <span>Multi-tenant isolation</span>
+              {/* Interactive Live Scenario Switcher directly wired to 3D Hero Stage */}
+              <div className="animate-enter-4 pt-3 border-t border-border space-y-2">
+                <span className="text-xs font-mono text-ink-muted block">
+                  Test a live guardrail on the 3D stage
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {(Object.keys(COCKPIT_SCENARIOS) as CockpitScenarioId[]).map((id) => {
+                    const active = activeScenario === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setActiveScenario(id)}
+                        className={`px-3 py-1.5 rounded-[7px] text-xs font-medium border transition-colors min-h-[38px] ${
+                          active
+                            ? 'bg-primary-light border-primary text-primary-deep'
+                            : 'bg-surface-white border-border text-ink-muted hover:text-ink hover:border-border-strong'
+                        }`}
+                      >
+                        {COCKPIT_SCENARIOS[id].label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            {/* Right 7 Columns: Interactive 3D Isometric Product Cockpit */}
+            {/* Right 7 Columns: Interactive Slate Studio 3D Cockpit */}
             <div className="lg:col-span-7 animate-enter-3">
-              <HeroProductCockpit3D />
+              <HeroProductCockpit3D
+                scenarioId={activeScenario}
+                onScenarioChange={setActiveScenario}
+              />
             </div>
           </div>
 
           {/* Architectural Scroll Cue Indicator */}
-          <div className="hidden lg:flex items-center justify-between pt-10 mt-6 border-t border-border/60 text-[11px] font-mono text-ink-light">
-            <span>Production security · Server-enforced firewall</span>
-            <div className="flex items-center gap-2.5" aria-hidden="true">
+          <div className="hidden lg:flex items-center justify-between pt-8 mt-6 border-t border-border/60 text-xs text-ink-light">
+            <span>Server-enforced Approval Firewall active across every connector</span>
+            <div className="flex items-center gap-2.5 font-mono text-[11px]" aria-hidden="true">
               <span>Scroll</span>
               <span className="relative block w-px h-6 overflow-hidden bg-border-strong">
                 <span className="animate-cue-line block w-full h-full bg-primary" />
@@ -561,16 +612,13 @@ export default function LandingPage() {
       <section className="py-16 sm:py-24">
         <RevealSection className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="max-w-2xl">
-            <span className="text-xs font-mono text-primary-deep block mb-2">
-              Live sandbox walkthrough
-            </span>
             <h2
-              className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12]"
+              className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12] text-balance"
               style={{ fontSize: 'var(--text-xl)' }}
             >
               Inspect how agents compile, execute, and wait for approval
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed text-pretty">
               Test every pillar directly in the browser without creating an account.
             </p>
           </div>
@@ -588,11 +636,8 @@ export default function LandingPage() {
             {/* Left 5 Columns: Platform Selector Index */}
             <div className="lg:col-span-5 space-y-6">
               <div>
-                <span className="text-xs font-mono text-primary-deep block mb-2">
-                  Platform architecture
-                </span>
                 <h2
-                  className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12]"
+                  className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12] text-balance"
                   style={{ fontSize: 'var(--text-xl)' }}
                 >
                   Four composable primitives in one isolated workspace
@@ -602,6 +647,7 @@ export default function LandingPage() {
               <div className="border-t border-border divide-y divide-border">
                 {pillars.map((pillar, idx) => {
                   const isActive = idx === activePillarIdx;
+                  const PillarIcon = pillar.icon;
                   return (
                     <button
                       key={pillar.index}
@@ -612,14 +658,15 @@ export default function LandingPage() {
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <span className="text-xs font-mono text-ink-light tabular-nums pt-0.5">
-                          {pillar.index}
-                        </span>
+                        <PillarIcon
+                          className={`w-4 h-4 shrink-0 mt-1 ${isActive ? 'text-primary' : 'text-ink-light'}`}
+                          strokeWidth={1.5}
+                        />
                         <div>
                           <div className={`text-sm sm:text-base font-medium ${isActive ? 'text-primary-deep' : 'text-ink'}`}>
                             {pillar.title}
                           </div>
-                          <div className="text-xs text-ink-muted mt-0.5">{pillar.summary}</div>
+                          <div className="text-xs text-ink-muted mt-0.5 text-pretty">{pillar.summary}</div>
                         </div>
                       </div>
                       <ArrowRight
@@ -645,12 +692,12 @@ export default function LandingPage() {
                     })}
                     <h3 className="text-lg font-medium text-ink">{activePillar.title}</h3>
                   </div>
-                  <span className="text-xs font-mono text-ink-muted tabular-nums">
-                    Module {activePillar.index} / 04
+                  <span className="text-xs font-mono text-ink-muted">
+                    Core primitive
                   </span>
                 </div>
 
-                <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+                <p className="text-sm sm:text-base text-ink-muted leading-relaxed text-pretty">
                   {activePillar.description}
                 </p>
 
@@ -684,16 +731,13 @@ export default function LandingPage() {
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <span className="text-xs font-mono text-primary-deep block mb-2">
-                Department templates
-              </span>
               <h2
-                className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12]"
+                className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12] text-balance"
                 style={{ fontSize: 'var(--text-xl)' }}
               >
                 Pre-configured agent teams ready to trace
               </h2>
-              <p className="mt-2.5 text-sm sm:text-base text-ink-muted">
+              <p className="mt-2.5 text-sm sm:text-base text-ink-muted text-pretty">
                 Choose a department workflow to step through automated execution and firewall sign-off.
               </p>
             </div>
@@ -830,16 +874,13 @@ export default function LandingPage() {
           {/* Asymmetric 5/7 Governance Architecture Split */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <span className="text-xs font-mono text-primary-deep block">
-                Security by design
-              </span>
               <h2
-                className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12]"
+                className="font-display font-medium text-ink tracking-[-0.025em] leading-[1.12] text-balance"
                 style={{ fontSize: 'var(--text-xl)' }}
               >
                 Deterministic governance at the infrastructure layer
               </h2>
-              <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+              <p className="text-sm sm:text-base text-ink-muted leading-relaxed text-pretty">
                 Autonomous agents execute tools quickly, so guardrails must live in the server runtime rather than relying solely on system prompts.
               </p>
             </div>
@@ -934,9 +975,8 @@ export default function LandingPage() {
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-mono text-primary-deep block mb-2">Pricing</span>
               <h2
-                className="font-display font-medium text-ink tracking-[-0.025em]"
+                className="font-display font-medium text-ink tracking-[-0.025em] text-balance"
                 style={{ fontSize: 'var(--text-xl)' }}
               >
                 Predictable pricing as workflows scale
@@ -1084,9 +1124,8 @@ export default function LandingPage() {
       <section id="faq" className="py-16 sm:py-24 bg-surface-white border-y border-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div>
-            <span className="text-xs font-mono text-primary-deep block mb-2">Questions</span>
             <h2
-              className="font-display font-medium text-ink tracking-[-0.025em]"
+              className="font-display font-medium text-ink tracking-[-0.025em] text-balance"
               style={{ fontSize: 'var(--text-xl)' }}
             >
               Architecture and governance details
@@ -1131,19 +1170,19 @@ export default function LandingPage() {
           <div className="paper-surface p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="max-w-xl">
               <h2
-                className="font-display font-medium text-ink tracking-[-0.025em]"
+                className="font-display font-medium text-ink tracking-[-0.025em] text-balance"
                 style={{ fontSize: 'var(--text-xl)' }}
               >
                 Start building governed agent workflows
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-ink-muted">
+              <p className="mt-2 text-sm sm:text-base text-ink-muted text-pretty">
                 Test agents in sandbox mode with zero credit card required.
               </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
               <Link href="/dashboard">
-                <Button size="lg" className="w-full sm:w-auto min-h-[46px] px-6">
+                <Button size="lg" className="w-full sm:w-auto min-h-[46px] px-6 text-white">
                   Open workspace
                 </Button>
               </Link>
@@ -1180,7 +1219,7 @@ export default function LandingPage() {
               </p>
               <div className="flex items-center gap-2 text-xs font-mono text-sage-dark tabular-nums">
                 <span className="w-2 h-2 rounded-full bg-sage" />
-                <span>All systems operational · 99.98% uptime</span>
+                <span>All systems operational (99.98% uptime)</span>
               </div>
             </div>
 
@@ -1216,7 +1255,7 @@ export default function LandingPage() {
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-light">
             <span>&copy; 2026 Qwenton Inc. All rights reserved.</span>
-            <span className="font-mono">Paper &amp; Cobalt UI</span>
+            <span className="font-mono">Server-governed AI workflows</span>
           </div>
         </div>
       </footer>

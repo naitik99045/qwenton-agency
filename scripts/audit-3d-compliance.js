@@ -2,6 +2,7 @@ const fs = require('fs');
 
 const files = [
   'components/landing/BootPreloader3D.tsx',
+  'components/landing/CommandPalette.tsx',
   'components/landing/HeroProductCockpit3D.tsx',
   'components/landing/RevealSection.tsx',
   'components/landing/AllRounderStudioShowcase.tsx',

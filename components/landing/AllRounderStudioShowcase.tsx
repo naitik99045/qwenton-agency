@@ -37,6 +37,11 @@ export function AllRounderStudioShowcase() {
     'Monitor Zendesk tickets, search Knowledge Hub for solutions, draft friendly replies, and ask for approval on refund requests.'
   );
   const [isGeneratingAgent, setIsGeneratingAgent] = useState<boolean>(false);
+  const [compileLines, setCompileLines] = useState<string[]>([
+    '0.08s  Parsed intent: Zendesk triage + refund gate',
+    '0.19s  Bound Knowledge Hub policy index (Refund v3.2)',
+    '0.31s  Locked Approval Firewall on mutations > $20',
+  ]);
   const [permissions, setPermissions] = useState({
     readDocs: true,
     draftZendesk: true,
@@ -46,12 +51,29 @@ export function AllRounderStudioShowcase() {
   const [isSimulatingTicket, setIsSimulatingTicket] = useState<boolean>(false);
   const [ticketTraceStep, setTicketTraceStep] = useState<number>(4);
 
-  const handleGenerateAgent = () => {
+  const runCompileStream = (targetLabel: string) => {
     setIsGeneratingAgent(true);
+    setCompileLines([]);
+    setTicketTraceStep(0);
+
     setTimeout(() => {
+      setCompileLines([`0.08s  Parsed intent: ${targetLabel}`]);
+    }, 120);
+    setTimeout(() => {
+      setCompileLines((prev) => [...prev, '0.19s  Bound read-only Knowledge Hub retrieval']);
+    }, 260);
+    setTimeout(() => {
+      setCompileLines((prev) => [...prev, '0.32s  Locked Approval Firewall checkpoint on mutations']);
       setIsGeneratingAgent(false);
-      setTicketTraceStep(0);
-    }, 360);
+    }, 420);
+  };
+
+  const handleGenerateAgent = () => {
+    if (isGeneratingAgent) return;
+    const summary = promptInput.toLowerCase().includes('lead')
+      ? 'Inbound lead enrichment + SDR email gate'
+      : 'Zendesk triage + financial refund firewall';
+    runCompileStream(summary);
   };
 
   const handleSimulateTicket = () => {
@@ -251,22 +273,24 @@ export function AllRounderStudioShowcase() {
                 <span className="text-xs text-ink-muted">Presets</span>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     setPromptInput(
                       'Monitor Zendesk tickets, search Knowledge Hub for solutions, draft friendly replies, and ask for approval on refund requests.'
-                    )
-                  }
+                    );
+                    runCompileStream('Support triage + refund gate');
+                  }}
                   className="text-xs font-medium px-2.5 py-1.5 rounded-[6px] bg-surface-white text-ink-muted hover:text-ink border border-border min-h-[36px]"
                 >
                   Support triage
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     setPromptInput(
                       'Enrich inbound Typeform leads with company data, draft personalized email outreach, and hold high-value leads for SDR approval.'
-                    )
-                  }
+                    );
+                    runCompileStream('Sales qualifier + outbound gate');
+                  }}
                   className="text-xs font-medium px-2.5 py-1.5 rounded-[6px] bg-surface-white text-ink-muted hover:text-ink border border-border min-h-[36px]"
                 >
                   Sales qualifier
@@ -379,6 +403,18 @@ export function AllRounderStudioShowcase() {
                   <span className="font-medium text-primary-deep">Firewall gated</span>
                 </div>
               </div>
+
+              {/* Streaming Compiler Stream */}
+              {compileLines.length > 0 && (
+                <div className="p-3 rounded-[8px] bg-surface-inset border border-border font-mono text-[11px] text-ink-muted space-y-1 tabular-nums">
+                  {compileLines.map((line) => (
+                    <div key={line} className="flex items-center gap-2 text-ink">
+                      <Check className="w-3.5 h-3.5 text-sage-dark shrink-0" strokeWidth={1.5} />
+                      <span>{line}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="p-4 sm:p-5 rounded-panel bg-surface-white border border-border space-y-3">

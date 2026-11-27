@@ -18,7 +18,10 @@ console.log('=====================================================\n');
 // -----------------------------------------------------------------------------
 console.log('1. Auditing landing files for zero black, clean type weights, and restrained motion...');
 const targetFiles = [
+  'components/landing/BootPreloader3D.tsx',
+  'components/landing/CommandPalette.tsx',
   'components/landing/HeroProductCockpit3D.tsx',
+  'components/landing/RevealSection.tsx',
   'components/landing/AllRounderStudioShowcase.tsx',
   'app/page.tsx',
   'app/layout.tsx',
