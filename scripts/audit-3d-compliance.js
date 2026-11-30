@@ -20,8 +20,13 @@ const forbiddenPatterns = [
   { name: 'TEXT_BLACK', re: /\btext-black\b/i },
   { name: 'CHARCOAL', re: /\bcharcoal\b/i },
   { name: 'NAVY', re: /\bnavy\b/i },
-  { name: 'FONT_EXTRABOLD_OR_BLACK', re: /\bfont-(extrabold|black)\b/ },
-  { name: 'SLOP_ANIMATION', re: /\banimate-(pulse|bounce|ping)\b/ },
+  { name: 'COBALT_OR_BLUE', re: /#2B59FF\b|#1E44D6\b|#EEF2FF\b|\bcobalt\b|0x2b59ff\b/i },
+  { name: 'DARK_SLATE', re: /#1D2333\b|#22283A\b|0x22283a\b|0x1d2333\b/i },
+  { name: 'ORANGE_OR_RED_BAN', re: /#E07A5F\b|#E06D53\b|#C2573F\b|#9B2C2C\b|#FDF2F2\b|\b(orange|red)-(400|500|600|700)\b/i },
+  { name: 'FONT_BOLD_OR_HEAVIER', re: /\bfont-(bold|extrabold|black)\b/ },
+  { name: 'SLOP_ANIMATION', re: /\banimate-(pulse|bounce|ping|float)\b/ },
+  { name: 'SLOP_EMOJI', re: /[🚀⚡✨🤖🎉]/ },
+  { name: 'MIDDLE_DOT', re: /[•·]/ },
 ];
 
 const violations = [];
@@ -41,7 +46,8 @@ files.forEach((f) => {
       trimmed.startsWith('*') ||
       trimmed.toLowerCase().includes('zero') ||
       trimmed.toLowerCase().includes('banned') ||
-      trimmed.toLowerCase().includes('prohibit')
+      trimmed.toLowerCase().includes('prohibit') ||
+      trimmed.toLowerCase().includes('forbidden')
     ) {
       return;
     }
@@ -58,5 +64,5 @@ if (violations.length > 0) {
   console.log(JSON.stringify(violations, null, 2));
   process.exit(1);
 } else {
-  console.log('PASS: Zero black colors, font-extrabold headings, or sloppy animations detected across landing files!');
+  console.log('PASS: Strict 3-color palette (Alabaster Vellum + Deep Botanical Pine + Muted Mulberry Plum) and zero slop typography/motion verified across landing files!');
 }

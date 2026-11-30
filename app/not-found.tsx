@@ -8,11 +8,11 @@ export default function NotFound() {
     <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 text-center">
       <div className="max-w-md w-full clay-surface p-8 space-y-6 shadow-clay-card">
         <div className="w-16 h-16 rounded-[22px] bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto shadow-clay-button-subtle">
-          <span className="text-2xl font-extrabold text-primary">404</span>
+          <span className="text-2xl font-semibold text-primary">404</span>
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-extrabold text-ink tracking-tight">Page Not Found</h1>
+          <h1 className="text-2xl font-semibold text-ink tracking-tight">Page Not Found</h1>
           <p className="text-xs text-ink-muted leading-relaxed">
             The page you are looking for does not exist, has been removed, or is not accessible on this domain.
           </p>

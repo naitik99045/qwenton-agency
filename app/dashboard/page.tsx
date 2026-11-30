@@ -105,7 +105,7 @@ export default function DashboardPage() {
         {/* Welcome Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-ink tracking-tight">
               Coworker Overview
             </h1>
             <p className="text-sm text-ink-muted mt-1">
@@ -134,7 +134,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-ink">
+              <div className="text-2xl font-semibold text-ink">
                 {activeCount} / {maxLimit}
               </div>
               <div className="w-full bg-border/60 h-2 rounded-full mt-3 overflow-hidden">
@@ -164,7 +164,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-ink">Ready</div>
+              <div className="text-2xl font-semibold text-ink">Ready</div>
               <p className="text-xs text-ink-muted mt-1">Autonomous loop standing by</p>
             </div>
             <div className="pt-2 text-[11px] text-success font-semibold flex items-center gap-1">
@@ -182,7 +182,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-ink">{pendingApprovals.length}</div>
+              <div className="text-2xl font-semibold text-ink">{pendingApprovals.length}</div>
               <p className="text-xs text-ink-muted mt-1">
                 {pendingApprovals.length === 0 ? 'No actions waiting' : 'Human review required'}
               </p>
@@ -202,7 +202,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <div>
-              <div className="text-xl font-extrabold text-ink">{entitlements?.planName || 'Normal (Free)'}</div>
+              <div className="text-xl font-semibold text-ink">{entitlements?.planName || 'Normal (Free)'}</div>
               <p className="text-xs text-ink-muted mt-1">FAM Gateway & OTP Ready</p>
             </div>
             <Link href="/billing" className="pt-2 text-[11px] text-primary font-bold hover:underline flex items-center gap-1">

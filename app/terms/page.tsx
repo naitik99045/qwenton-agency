@@ -24,7 +24,7 @@ export default function TermsOfServicePage() {
 
         <div className="clay-surface p-6 sm:p-8 space-y-6">
           <div>
-            <h1 className="text-2xl font-black text-ink tracking-tight">Terms of Service</h1>
+            <h1 className="text-2xl font-semibold text-ink tracking-tight">Terms of Service</h1>
             <p className="text-xs text-ink-muted mt-1 font-mono">Last updated: October 2026</p>
           </div>
 

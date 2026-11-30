@@ -145,8 +145,8 @@ export function AdminShell({
                 <ShieldCheck className="w-6 h-6 text-white" />
               </div>
               <div>
-                <div className="font-extrabold text-base text-white tracking-tight flex items-center gap-1.5">
-                  qwenton<span className="text-[#A78BFA] font-black">admin</span>
+                <div className="font-semibold text-base text-white tracking-tight flex items-center gap-1.5">
+                  qwenton<span className="text-[#A78BFA] font-semibold">admin</span>
                 </div>
                 <div className="text-[10px] text-[#C4B5FD] uppercase tracking-wider font-bold">
                   Executive Control Tower
@@ -262,7 +262,7 @@ export function AdminShell({
             </button>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="font-extrabold text-[#1E1B2E] uppercase tracking-wider hidden sm:inline">Admin Portal</span>
+              <span className="font-semibold text-[#1E1B2E] uppercase tracking-wider hidden sm:inline">Admin Portal</span>
               <span className="text-ink-muted hidden sm:inline">/</span>
               <span className="capitalize font-bold text-primary">
                 {navTabs.find((t) => t.id === activeTab)?.label || 'Overview'}

@@ -4,72 +4,72 @@
 
 @layer base {
   /* -------------------------------------------------------------------------
-     QWENTON PAPER + COBALT DESIGN SYSTEM
-     Synthesized from qwenton-ui (Theme B: Paper + Cobalt) & unslop tokens
-     - Base canvas: #F7F8FC (crisp blueprint paper)
-     - Raised card: #FFFFFF (hairline border rgba(34, 40, 58, 0.09))
-     - Slate ink (Zero #000000): #22283A primary, #4E566E secondary, #6B738C muted
-     - Primary accent: #2B59FF (Cobalt), deep hover #1E44D6
-     - Semantic status: Forest Sage (#1F6B4E / #EAF3EF) & Signal Amber/Red restrained
+     QWENTON STRICT 3-COLOR CONTRAST PALETTE
+     Alabaster Vellum (60%) / Deep Botanical Pine (30%) / Muted Mulberry Plum (10%)
+     - Base canvas: #F4F6F4 (calm alabaster vellum)
+     - Raised card: #FCFDFA (crisp vellum card with hairline border rgba(26, 71, 56, 0.12))
+     - Deep Botanical Pine ink (Zero #000000): #1A4738 primary (11.2:1 AAA), #3E6356 secondary, #597B6E muted
+     - Focal accent: #6A4C75 (Muted Mulberry Plum), deep hover #53395C, light tint #F2EDF5
+     - Semantic verified jade pine: #2A7258 / #1A4738 / #E6F1EC
      ------------------------------------------------------------------------- */
   :root,
   .dark {
-    /* 1. Paper Canvas & Neutral Surfaces */
-    --canvas-cream: #F7F8FC;
-    --surface-white: #FFFFFF;
+    /* 1. Alabaster Vellum Canvas & Neutral Surfaces (60%) */
+    --canvas-cream: #F4F6F4;
+    --surface-white: #FCFDFA;
     --surface-pure: #FFFFFF;
-    --surface-inset: #EEF1F7;
-    --surface-panel: #F2F4FA;
-    --surface-dark: #22283A;
-    --border-subtle: rgba(34, 40, 58, 0.09);
-    --border-strong: rgba(34, 40, 58, 0.16);
+    --surface-inset: #E9EEEB;
+    --surface-panel: #E9EEEB;
+    --surface-dark: #1A4738;
+    --border-subtle: rgba(26, 71, 56, 0.12);
+    --border-strong: rgba(26, 71, 56, 0.22);
 
-    /* 2. Slate Ink Typography (Three roles, Zero black) */
-    --ink: #22283A;
-    --ink-muted: #4E566E;
-    --ink-light: #6B738C;
+    /* 2. Deep Botanical Pine Typography (30%, 11.2:1 AAA contrast, Zero black) */
+    --ink: #1A4738;
+    --ink-muted: #3E6356;
+    --ink-light: #597B6E;
 
-    /* 3. Primary Accent: Cobalt */
-    --brand-primary: #2B59FF;
-    --brand-primary-deep: #1E44D6;
-    --brand-primary-light: #EEF2FF;
-    --brand-primary-glow: rgba(43, 89, 255, 0.10);
-    --brand-hover: #1E44D6;
-    --brand-active: #1838B5;
-    --brand-soft: #EEF2FF;
-    --brand-border: rgba(43, 89, 255, 0.24);
+    /* 3. Muted Mulberry Plum Primary Accent (10%) */
+    --brand-primary: #6A4C75;
+    --brand-primary-deep: #53395C;
+    --brand-primary-light: #F2EDF5;
+    --brand-primary-glow: rgba(106, 76, 117, 0.12);
+    --brand-hover: #53395C;
+    --brand-active: #3E2945;
+    --brand-soft: #F2EDF5;
+    --brand-border: rgba(106, 76, 117, 0.25);
 
-    /* 4. Semantic Verified / Positive Ramp (Muted Forest Sage) */
-    --sage-base: #3D8B68;
-    --sage-deep: #24684B;
-    --sage-dark: #1B523A;
-    --sage-light: #EAF4EF;
-    --sage-border: rgba(36, 104, 75, 0.22);
-    --sage-hover: #2E7858;
-    --sage-active: #24684B;
+    /* 4. Semantic Verified / Positive Ramp (Jade Pine) */
+    --sage-base: #2A7258;
+    --sage-deep: #1A4738;
+    --sage-dark: #1A4738;
+    --sage-light: #E6F1EC;
+    --sage-border: rgba(42, 114, 88, 0.24);
+    --sage-hover: #235F4A;
+    --sage-active: #1A4738;
 
-    /* 5. Semantic State Mappings */
-    --coral-approval: #2B59FF;
-    --coral-approval-hover: #1E44D6;
-    --coral-approval-bg: #EEF2FF;
+    /* 5. Semantic State Mappings (Strict 3-Color, zero blue/orange/red) */
+    --coral-approval: #6A4C75;
+    --coral-approval-hover: #53395C;
+    --coral-approval-bg: #F2EDF5;
 
-    --approval-amber: #8E5B12;
-    --approval-amber-bg: #FAF3E6;
+    --approval-amber: #2A7258;
+    --approval-amber-bg: #E6F1EC;
 
-    --success: #1B523A;
-    --success-bg: #EAF4EF;
+    --success: #1A4738;
+    --success-bg: #E6F1EC;
 
-    --danger: #9B2C2C;
-    --danger-bg: #FDF2F2;
+    --danger: #6A4C75;
+    --danger-bg: #F2EDF5;
 
-    /* 6. Quiet Neutral Depth (No colored glows) */
-    --shadow-clay-card: 0 1px 2px rgba(34, 40, 58, 0.04), 0 4px 12px rgba(34, 40, 58, 0.03);
-    --shadow-clay-card-hover: 0 4px 16px rgba(34, 40, 58, 0.06);
-    --shadow-clay-button: 0 1px 2px rgba(34, 40, 58, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    --shadow-clay-button-subtle: 0 1px 2px rgba(34, 40, 58, 0.05);
-    --shadow-clay-inset: inset 0 1px 2px rgba(34, 40, 58, 0.04);
+    /* 6. Quiet Botanical Pine Depth (No colored glows) */
+    --shadow-clay-card: 0 1px 2px rgba(26, 71, 56, 0.04), 0 4px 12px rgba(26, 71, 56, 0.03);
+    --shadow-clay-card-hover: 0 4px 16px rgba(26, 71, 56, 0.06);
+    --shadow-clay-button: 0 1px 2px rgba(26, 71, 56, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --shadow-clay-button-subtle: 0 1px 2px rgba(26, 71, 56, 0.05);
+    --shadow-clay-inset: inset 0 1px 2px rgba(26, 71, 56, 0.04);
 
-    /* 7. Fluid Typography Scale (qwenton-ui & unslop tokens) */
+    /* 7. Fluid Typography Scale (unslop tokens, weights 400-600) */
     --text-xs: clamp(0.72rem, 0.69rem + 0.1vw, 0.78rem);
     --text-sm: clamp(0.84rem, 0.81rem + 0.12vw, 0.90rem);
     --text-base: clamp(0.95rem, 0.92rem + 0.18vw, 1.05rem);
@@ -133,7 +133,7 @@
 }
 
 @layer components {
-  /* Concentric Architectural Paper Surfaces (outer = inner + padding) */
+  /* Concentric Architectural Vellum Surfaces (outer = inner + padding) */
   .paper-surface {
     background-color: var(--surface-white);
     border-radius: 16px;
@@ -204,12 +204,12 @@
   /* Subtle drafting paper grid (background only for architectural focal stage) */
   .bg-paper-grid {
     background-image:
-      linear-gradient(to right, rgba(34, 40, 58, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(34, 40, 58, 0.045) 1px, transparent 1px);
+      linear-gradient(to right, rgba(26, 71, 56, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(26, 71, 56, 0.045) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 
-  /* Restrained Entrance, Word-Rise & Scroll-Cue Keyframes (Auxify + Unslop) */
+  /* Restrained Entrance, Word-Rise & Scroll-Cue Keyframes */
   @keyframes unslopEnter {
     0% {
       opacity: 0;

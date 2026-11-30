@@ -621,7 +621,7 @@ export default function AgentWorkspacePage() {
               <button
                 type="submit"
                 disabled={!inputPrompt.trim() || isStreaming}
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-[12px] bg-primary text-black font-extrabold flex items-center justify-center shadow-clay-button hover:bg-brand-hover active:scale-95 transition-all disabled:opacity-50 shrink-0"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-[12px] bg-primary text-black font-semibold flex items-center justify-center shadow-clay-button hover:bg-brand-hover active:scale-95 transition-all disabled:opacity-50 shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -727,7 +727,7 @@ export default function AgentWorkspacePage() {
                   <Code2 className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-sm text-ink">Embed {agent.name} on Your Website</h3>
+                  <h3 className="font-semibold text-sm text-ink">Embed {agent.name} on Your Website</h3>
                   <p className="text-[11px] text-ink-muted">Viral growth widget with automatic lead capture</p>
                 </div>
               </div>

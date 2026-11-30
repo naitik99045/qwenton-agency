@@ -938,7 +938,7 @@ export default function IntegrationsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-extrabold text-ink tracking-tight">Universal Tools & Connector Mesh</h1>
+              <h1 className="text-2xl font-semibold text-ink tracking-tight">Universal Tools & Connector Mesh</h1>
               <Badge variant="info">20+ Connected APIs</Badge>
             </div>
             <p className="text-xs text-ink-muted mt-1 max-w-2xl">
@@ -1211,7 +1211,7 @@ export default function IntegrationsPage() {
                   {/* Visual Handshake Banner */}
                   <div className="p-4 rounded-card bg-[#F8F6F1] border border-border flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-[12px] bg-[#523E8C] text-white flex items-center justify-center font-black text-sm shadow-clay-button-subtle">
+                      <div className="w-11 h-11 rounded-[12px] bg-[#523E8C] text-white flex items-center justify-center font-semibold text-sm shadow-clay-button-subtle">
                         Q
                       </div>
                       <div className="flex items-center gap-1 text-primary">

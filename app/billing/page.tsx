@@ -328,7 +328,7 @@ export default function BillingPage() {
                 {user?.planId ? user.planId.toUpperCase() : 'NORMAL (FREE)'}
               </Badge>
             </div>
-            <h2 className="text-2xl font-extrabold text-ink">
+            <h2 className="text-2xl font-semibold text-ink">
               {entitlements?.activeAgents || 1} of {entitlements?.maxAgents || 2} Agents In Use
             </h2>
             <p className="text-xs text-ink-muted mt-1">
@@ -443,7 +443,7 @@ export default function BillingPage() {
                   <p className="text-[11px] text-ink-muted mb-4">{p.description}</p>
 
                   <div className="flex items-baseline gap-1 mb-2">
-                    <span className="text-2xl font-extrabold text-ink">
+                    <span className="text-2xl font-semibold text-ink">
                       {typeof p.priceFormatted === 'string' && p.priceFormatted.length > 0
                         ? p.priceFormatted.split(' ')[0]
                         : `₹${p.price.toLocaleString('en-IN')}`}

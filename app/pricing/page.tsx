@@ -152,7 +152,7 @@ export default function PricingPage() {
         </Link>
 
         <div className="text-center mb-16">
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-ink tracking-tight mb-4">
+          <h1 className="text-3xl sm:text-5xl font-semibold text-ink tracking-tight mb-4">
             Transparent, Honest Pricing
           </h1>
           <p className="text-base text-ink-muted max-w-2xl mx-auto">
@@ -179,7 +179,7 @@ export default function PricingPage() {
                 <p className="text-xs text-ink-muted mb-4">{p.description}</p>
 
                 <div className="flex items-baseline gap-1 mb-2">
-                  <span className="text-3xl font-extrabold text-ink">{p.price}</span>
+                  <span className="text-3xl font-semibold text-ink">{p.price}</span>
                   <span className="text-xs text-ink-muted">/ {p.period}</span>
                 </div>
 

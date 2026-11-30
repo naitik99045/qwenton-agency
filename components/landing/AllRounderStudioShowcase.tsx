@@ -235,7 +235,7 @@ export function AllRounderStudioShowcase() {
         <div className="flex items-center gap-2.5 text-xs font-mono text-ink-muted shrink-0">
           <span className="inline-block w-2 h-2 rounded-full bg-sage" />
           <span>Interactive product preview</span>
-          <span className="text-border-strong">·</span>
+          <span className="text-border-strong">/</span>
           <span className="tabular-nums">4 modules</span>
         </div>
       </div>
@@ -383,7 +383,7 @@ export function AllRounderStudioShowcase() {
                   </div>
                   <div>
                     <h4 className="text-sm font-medium text-ink">Customer care sentinel</h4>
-                    <span className="text-xs text-ink-muted">Generated spec · Claude 3.5 Sonnet</span>
+                    <span className="text-xs text-ink-muted">Generated spec, Claude 3.5 Sonnet</span>
                   </div>
                 </div>
                 <Badge variant="success">Safeguarded</Badge>
@@ -458,7 +458,7 @@ export function AllRounderStudioShowcase() {
               </div>
 
               {ticketTraceStep >= 4 && (
-                <div className="p-4 rounded-control bg-primary-light border border-cobalt-border space-y-2.5">
+                <div className="p-4 rounded-control bg-primary-light border border-primary/20 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-primary-deep flex items-center gap-2">
                       <Lock className="w-4 h-4" strokeWidth={1.5} />
@@ -734,12 +734,12 @@ export function AllRounderStudioShowcase() {
           <div className="p-5 sm:p-6 rounded-panel bg-surface-panel border border-border-strong space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-control bg-primary-light border border-cobalt-border flex items-center justify-center text-primary">
+                <div className="w-9 h-9 rounded-control bg-primary-light border border-primary/20 flex items-center justify-center text-primary">
                   <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />
                 </div>
                 <div>
                   <span className="text-xs font-mono font-medium text-primary-deep block">
-                    Human approval firewall · Mutation intercepted
+                    Human approval firewall / Mutation intercepted
                   </span>
                   <span className="text-xs text-ink-muted">Server boundary policy active</span>
                 </div>
@@ -858,11 +858,11 @@ export function AllRounderStudioShowcase() {
             )}
 
             {approvalDecision === 'rejected' && (
-              <div className="p-4 rounded-control bg-[#FDF2F2] border border-[#9B2C2C]/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-control bg-primary-light border border-primary/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <X className="w-4 h-4 text-[#9B2C2C] shrink-0" strokeWidth={1.5} />
+                  <X className="w-4 h-4 text-primary-deep shrink-0" strokeWidth={1.5} />
                   <div>
-                    <div className="text-sm font-medium text-[#9B2C2C]">Action blocked at firewall</div>
+                    <div className="text-sm font-medium text-primary-deep">Action blocked at firewall</div>
                     <div className="text-xs text-ink">
                       Returned with note: &ldquo;{rejectionReason}&rdquo;
                     </div>

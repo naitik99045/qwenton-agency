@@ -167,7 +167,7 @@ export default function AgencySwarmPage() {
           </div>
 
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-ink tracking-tight">
               Launch an Entire Coordinated Marketing Campaign in 10 Seconds
             </h1>
             <p className="text-sm text-ink-muted mt-2 max-w-2xl leading-relaxed">
@@ -286,7 +286,7 @@ export default function AgencySwarmPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/80">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-extrabold text-ink">Executive Campaign Dossier</h2>
+                  <h2 className="text-xl font-semibold text-ink">Executive Campaign Dossier</h2>
                   <Badge variant="success">Ready for Approval</Badge>
                 </div>
                 <p className="text-xs text-ink-muted mt-0.5">{dossier.missionSummary}</p>
@@ -368,10 +368,10 @@ export default function AgencySwarmPage() {
               {/* Active Slide Display */}
               {dossier.carousel.slides[activeSlide] && (
                 <div className="p-6 rounded-card bg-[#FAF8F5] border-2 border-border/80 shadow-inner space-y-3 max-w-lg mx-auto text-center">
-                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-primary px-2.5 py-1 rounded-full bg-cloud-blue">
+                  <span className="text-[10px] font-semibold uppercase tracking-widest text-primary px-2.5 py-1 rounded-full bg-cloud-blue">
                     Slide {dossier.carousel.slides[activeSlide].slideNumber} / {dossier.carousel.slides.length}
                   </span>
-                  <h4 className="text-lg font-extrabold text-ink pt-1">
+                  <h4 className="text-lg font-semibold text-ink pt-1">
                     {dossier.carousel.slides[activeSlide].title}
                   </h4>
                   <p className="text-xs sm:text-sm text-ink-muted leading-relaxed font-medium">

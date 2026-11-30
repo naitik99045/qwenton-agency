@@ -36,7 +36,8 @@ export function BootPreloader3D({ onComplete }: BootPreloader3DProps) {
       try {
         const size = 180;
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xf7f8fc);
+        // Alabaster Vellum canvas background
+        scene.background = new THREE.Color(0xF4F6F4);
 
         const frustum = 3.2;
         const camera = new THREE.OrthographicCamera(-frustum / 2, frustum / 2, frustum / 2, -frustum / 2, 0.1, 20);
@@ -59,24 +60,27 @@ export function BootPreloader3D({ onComplete }: BootPreloader3DProps) {
         const assemblyGroup = new THREE.Group();
         scene.add(assemblyGroup);
 
-        // 3 architectural interlocking Qwenton structural blocks (no spheres/wireframes)
+        // 3 architectural interlocking Qwenton structural blocks in strict 3-color palette
+        // 1. Deep Botanical Pine base (0x1A4738)
+        // 2. Alabaster Vellum mid-tier (0xFCFDFA)
+        // 3. Muted Mulberry Plum accent (0x6A4C75)
         const baseGeom = new THREE.BoxGeometry(1.15, 0.32, 1.15);
         const midGeom = new THREE.BoxGeometry(0.68, 0.34, 0.68);
         const accentGeom = new THREE.BoxGeometry(0.38, 0.38, 0.38);
         geoms.push(baseGeom, midGeom, accentGeom);
 
-        const slateMat = new THREE.MeshStandardMaterial({ color: 0x22283a, roughness: 0.72, metalness: 0.06 });
-        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.04 });
-        const cobaltMat = new THREE.MeshStandardMaterial({ color: 0x2b59ff, roughness: 0.45, metalness: 0.12 });
-        mats.push(slateMat, whiteMat, cobaltMat);
+        const pineMat = new THREE.MeshStandardMaterial({ color: 0x1A4738, roughness: 0.72, metalness: 0.06 });
+        const vellumMat = new THREE.MeshStandardMaterial({ color: 0xFCFDFA, roughness: 0.78, metalness: 0.04 });
+        const plumMat = new THREE.MeshStandardMaterial({ color: 0x6A4C75, roughness: 0.45, metalness: 0.12 });
+        mats.push(pineMat, vellumMat, plumMat);
 
-        const baseBlock = new THREE.Mesh(baseGeom, slateMat);
+        const baseBlock = new THREE.Mesh(baseGeom, pineMat);
         baseBlock.position.set(0, -0.35, 0);
 
-        const midBlock = new THREE.Mesh(midGeom, whiteMat);
+        const midBlock = new THREE.Mesh(midGeom, vellumMat);
         midBlock.position.set(-0.12, 0.02, -0.12);
 
-        const accentBlock = new THREE.Mesh(accentGeom, cobaltMat);
+        const accentBlock = new THREE.Mesh(accentGeom, plumMat);
         accentBlock.position.set(0.28, 0.36, 0.28);
 
         assemblyGroup.add(baseBlock, midBlock, accentBlock);

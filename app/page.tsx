@@ -360,7 +360,7 @@ export default function LandingPage() {
       {/* -------------------------------------------------------------------------
           1. QUIET ARCHITECTURAL NAVIGATION
           ------------------------------------------------------------------------- */}
-      <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-border">
+      <header className="sticky top-0 z-50 w-full bg-surface-white/95 backdrop-blur-md border-b border-border">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 select-none min-h-[44px]">
             <svg
@@ -371,9 +371,9 @@ export default function LandingPage() {
               aria-hidden="true"
               className="shrink-0"
             >
-              <rect x="2" y="2" width="20" height="20" rx="5" fill="#22283A" />
-              <rect x="7" y="7" width="6" height="6" rx="1.5" fill="#F7F8FC" />
-              <rect x="13" y="13" width="4" height="4" rx="1" fill="#2B59FF" />
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#1A4738" />
+              <rect x="7" y="7" width="6" height="6" rx="1.5" fill="#FCFDFA" />
+              <rect x="13" y="13" width="4" height="4" rx="1" fill="#6A4C75" />
             </svg>
             <span className="font-display font-semibold text-base tracking-tight text-ink">
               Qwenton
@@ -551,7 +551,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right 7 Columns: Interactive Slate Studio 3D Cockpit */}
+            {/* Right 7 Columns: Interactive Studio 3D Cockpit */}
             <div className="lg:col-span-7 animate-enter-3">
               <HeroProductCockpit3D
                 scenarioId={activeScenario}
@@ -817,7 +817,7 @@ export default function LandingPage() {
                         <div className="flex items-center gap-2.5">
                           <span className="text-sm font-medium text-ink">{step.role}</span>
                           {step.isGate && (
-                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-[5px] bg-surface-white border border-cobalt-border text-primary-deep">
+                            <span className="text-[11px] font-mono px-2 py-0.5 rounded-[5px] bg-surface-white border border-primary/20 text-primary-deep">
                               Firewall checkpoint
                             </span>
                           )}
@@ -1208,9 +1208,9 @@ export default function LandingPage() {
                   fill="none"
                   aria-hidden="true"
                 >
-                  <rect x="2" y="2" width="20" height="20" rx="5" fill="#22283A" />
-                  <rect x="7" y="7" width="6" height="6" rx="1.5" fill="#F7F8FC" />
-                  <rect x="13" y="13" width="4" height="4" rx="1" fill="#2B59FF" />
+                  <rect x="2" y="2" width="20" height="20" rx="5" fill="#1A4738" />
+                  <rect x="7" y="7" width="6" height="6" rx="1.5" fill="#FCFDFA" />
+                  <rect x="13" y="13" width="4" height="4" rx="1" fill="#6A4C75" />
                 </svg>
                 <span className="font-display font-semibold text-base text-ink">Qwenton</span>
               </div>

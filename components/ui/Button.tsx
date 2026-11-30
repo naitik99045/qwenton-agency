@@ -18,7 +18,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       lg: 'text-sm px-5 py-2.5 rounded-control gap-2 min-h-[44px]',
     };
 
-    // Paper + Cobalt restrained button chrome (guaranteed white ink on dark slate)
+    // Alabaster Vellum + Deep Botanical Pine restrained button chrome
     const variantStyles = {
       primary:
         'bg-ink text-white hover:bg-primary active:bg-primary-deep shadow-clay-button',

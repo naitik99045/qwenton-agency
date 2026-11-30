@@ -461,7 +461,7 @@ export default function AdminDashboardPage() {
                   </span>
                   <Users className="w-4 h-4 text-primary" />
                 </div>
-                <div className="text-3xl font-extrabold text-ink">{users.length}</div>
+                <div className="text-3xl font-semibold text-ink">{users.length}</div>
                 <p className="text-[11px] text-ink-muted mt-1">Tenant accounts registered</p>
               </div>
 
@@ -475,7 +475,7 @@ export default function AdminDashboardPage() {
                   </span>
                   <Bot className="w-4 h-4 text-success" />
                 </div>
-                <div className="text-3xl font-extrabold text-ink">{agents.length}</div>
+                <div className="text-3xl font-semibold text-ink">{agents.length}</div>
                 <p className="text-[11px] text-ink-muted mt-1">Across all workspace tenants</p>
               </div>
 
@@ -489,7 +489,7 @@ export default function AdminDashboardPage() {
                   </span>
                   <ShoppingCart className="w-4 h-4 text-[#523E8C]" />
                 </div>
-                <div className="text-3xl font-extrabold text-ink">{orders.length}</div>
+                <div className="text-3xl font-semibold text-ink">{orders.length}</div>
                 <p className="text-[11px] text-ink-muted mt-1">FAM Gateway transactions</p>
               </div>
 

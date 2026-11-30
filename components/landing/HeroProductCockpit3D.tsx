@@ -2,10 +2,11 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ShieldCheck, Check, RotateCcw, Terminal, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Check, RotateCcw, Terminal, ArrowRight, Eye, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export type CockpitScenarioId = 'refund' | 'proposal' | 'migration';
+export type CameraPreset = 'isometric' | 'overview' | 'gate';
 
 export interface ScenarioSpec {
   id: CockpitScenarioId;
@@ -162,18 +163,20 @@ export const COCKPIT_SCENARIOS: Record<CockpitScenarioId, ScenarioSpec> = {
   },
 };
 
-// Deep Slate Drafting Stage contrasted against clean White 3D Slabs & Cobalt traces (zero #000000)
+// Strict 3-Color Architectural Palette: Alabaster Vellum + Deep Botanical Pine + Muted Mulberry Plum
 const SCENE_COLORS = {
-  stageBg: 0x1d2333,
-  gridLine: 0x2a334a,
-  gridCenter: 0x35405c,
-  slabBody: 0xe6eaf4,
-  slabGateBody: 0xd9e3ff,
-  slabDoneBody: 0xdcf0e7,
-  inkSlate: 0x22283a,
-  cobalt: 0x3b6bff,
-  sage: 0x24825c,
-  wireframeEdge: 0x8d97b2,
+  stageBg: 0x16382c,        // Deep Botanical Pine stage mat (Zero black!)
+  gridLine: 0x224e3e,       // Precision drafting grid hairline
+  gridCenter: 0x2e6350,     // Primary axis division
+  pedestalBase: 0x1d4536,   // Tiered pedestal foundation
+  slabBody: 0xfcfdfa,       // Alabaster Vellum modular slab body
+  slabGateBody: 0xf2edf5,   // Soft Mulberry Plum tint for Firewall Gate slab
+  slabDoneBody: 0xe6f1ec,   // Verified Jade Pine soft tint
+  inkPine: 0x1a4738,        // Deep Pine ink
+  plumAccent: 0x6a4c75,     // Muted Mulberry Plum primary
+  plumGlow: 0x9d7aa8,       // Luminous Mulberry Plum trace & pulse ring
+  jadeVerified: 0x2a7258,   // Verified Jade Pine
+  wireframeEdge: 0x3e6356,  // Subtle structural edge
 } as const;
 
 function drawSlabTexture(
@@ -191,69 +194,69 @@ function drawSlabTexture(
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Card background surface
-    ctx.fillStyle = isApprovedDone ? '#F0F9F4' : isSelected ? '#FFFFFF' : '#F8FAFF';
+    // Vellum surface background
+    ctx.fillStyle = isApprovedDone ? '#E6F1EC' : isSelected ? '#FCFDFA' : '#F4F6F4';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Top structural accent stripe
+    // Top structural accent band (Mulberry Plum or Jade Pine)
     ctx.fillStyle = accentHex;
-    ctx.fillRect(0, 0, canvas.width, 32);
+    ctx.fillRect(0, 0, canvas.width, 28);
 
-    // Inner hairline frame
-    ctx.strokeStyle = isSelected ? '#3B6BFF' : '#D5DCEB';
-    ctx.lineWidth = isSelected ? 10 : 4;
-    ctx.strokeRect(5, 32, canvas.width - 10, canvas.height - 37);
+    // Inner architectural hairline frame
+    ctx.strokeStyle = isSelected ? '#6A4C75' : 'rgba(26, 71, 56, 0.18)';
+    ctx.lineWidth = isSelected ? 8 : 3;
+    ctx.strokeRect(6, 28, canvas.width - 12, canvas.height - 34);
 
     // Step code badge box
-    ctx.fillStyle = '#EEF1F7';
+    ctx.fillStyle = '#E9EEEB';
     ctx.beginPath();
-    ctx.roundRect(40, 72, 92, 48, 12);
+    ctx.roundRect(40, 68, 92, 46, 10);
     ctx.fill();
 
-    ctx.fillStyle = '#22283A';
-    ctx.font = '600 28px monospace';
+    ctx.fillStyle = '#1A4738';
+    ctx.font = '500 26px monospace';
     ctx.textBaseline = 'middle';
-    ctx.fillText(code, 64, 96);
+    ctx.fillText(code, 66, 91);
 
-    // Active status dot + pill top right
-    ctx.fillStyle = isApprovedDone ? '#EAF4EF' : accentHex === '#3B6BFF' ? '#EEF2FF' : '#EEF1F7';
+    // Active status pill top right
+    ctx.fillStyle = isApprovedDone ? '#E6F1EC' : accentHex === '#6A4C75' ? '#F2EDF5' : '#E9EEEB';
     ctx.beginPath();
-    ctx.roundRect(240, 72, 232, 48, 12);
+    ctx.roundRect(240, 68, 232, 46, 10);
     ctx.fill();
 
-    ctx.fillStyle = isApprovedDone ? '#1B523A' : accentHex === '#3B6BFF' ? '#1E44D6' : '#4E566E';
-    ctx.font = '600 22px sans-serif';
+    ctx.fillStyle = isApprovedDone ? '#1A4738' : accentHex === '#6A4C75' ? '#53395C' : '#3E6356';
+    ctx.font = '500 20px sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(statusText, 452, 97);
+    ctx.fillText(statusText, 452, 91);
     ctx.textAlign = 'left';
 
     // Card Title
-    ctx.fillStyle = '#22283A';
-    ctx.font = '600 38px sans-serif';
-    ctx.fillText(title, 40, 210);
+    ctx.fillStyle = '#1A4738';
+    ctx.font = '600 36px sans-serif';
+    ctx.fillText(title, 40, 205);
 
     // Subtitle
-    ctx.fillStyle = '#4E566E';
-    ctx.font = '500 28px monospace';
-    ctx.fillText(subtitle, 40, 275);
+    ctx.fillStyle = '#3E6356';
+    ctx.font = '400 26px monospace';
+    ctx.fillText(subtitle, 40, 268);
 
     // Divider line
-    ctx.fillStyle = '#E2E7F2';
-    ctx.fillRect(40, 345, canvas.width - 80, 3);
+    ctx.fillStyle = 'rgba(26, 71, 56, 0.12)';
+    ctx.fillRect(40, 335, canvas.width - 80, 2);
 
-    // Simulated data schema lines on card face
-    ctx.fillStyle = '#6B738C';
-    ctx.font = '500 22px monospace';
-    ctx.fillText('schema: verified', 40, 408);
+    // Simulated data contract lines on slab face
+    ctx.fillStyle = '#597B6E';
+    ctx.font = '400 22px monospace';
+    ctx.fillText('schema: validated', 40, 396);
 
     ctx.fillStyle = accentHex;
     ctx.beginPath();
-    ctx.roundRect(40, 460, 180, 18, 9);
+    ctx.roundRect(40, 448, 180, 16, 8);
     ctx.fill();
 
-    ctx.fillStyle = '#DDE3F0';
+    ctx.fillStyle = 'rgba(26, 71, 56, 0.15)';
     ctx.beginPath();
-    ctx.roundRect(40, 496, 360, 14, 7);
+    ctx.roundRect(40, 484, 340, 12, 6);
     ctx.fill();
   }
 
@@ -276,6 +279,7 @@ export function HeroProductCockpit3D({
   const mountRef = useRef<HTMLDivElement>(null);
   const [selectedStage, setSelectedStage] = useState<number>(2);
   const [firewallApproved, setFirewallApproved] = useState<boolean>(false);
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>('isometric');
   const [webglReady, setWebglReady] = useState<boolean>(true);
 
   const scenario = COCKPIT_SCENARIOS[scenarioId] || COCKPIT_SCENARIOS.proposal;
@@ -283,15 +287,15 @@ export function HeroProductCockpit3D({
   const selectedStageRef = useRef<number>(selectedStage);
   const approvedRef = useRef<boolean>(firewallApproved);
   const scenarioRef = useRef<ScenarioSpec>(scenario);
+  const cameraPresetRef = useRef<CameraPreset>(cameraPreset);
   selectedStageRef.current = selectedStage;
   approvedRef.current = firewallApproved;
   scenarioRef.current = scenario;
+  cameraPresetRef.current = cameraPreset;
 
-  // Texture update callback ref triggered cleanly when scenario/selection/approval changes
   const refreshTexturesRef = useRef<(() => void) | null>(null);
   const restartCycleRef = useRef<(() => void) | null>(null);
 
-  // Reset approval & rerun 3D packet cleanly when scenario switches
   useEffect(() => {
     setFirewallApproved(false);
     setSelectedStage(2);
@@ -330,7 +334,7 @@ export function HeroProductCockpit3D({
     const width = container.clientWidth || 640;
     const height = container.clientHeight || 380;
 
-    const frustumSize = 5.3;
+    const frustumSize = 5.4;
     const aspect = width / height;
     const camera = new THREE.OrthographicCamera(
       (-frustumSize * aspect) / 2,
@@ -338,8 +342,10 @@ export function HeroProductCockpit3D({
       frustumSize / 2,
       -frustumSize / 2,
       0.1,
-      50
+      60
     );
+
+    // Initial Isometric perspective
     camera.position.set(5.4, 5.1, 7.0);
     camera.lookAt(0, -0.05, 0);
 
@@ -364,40 +370,41 @@ export function HeroProductCockpit3D({
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    // High-contrast studio lighting rig for Deep Slate stage
-    const ambient = new THREE.AmbientLight(0xf7f8fc, 1.15);
+    // High-contrast drafting stage illumination
+    const ambient = new THREE.AmbientLight(0xfffefb, 1.25);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
-    keyLight.position.set(4.5, 9, 5.5);
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.8);
+    keyLight.position.set(5, 9, 6);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 25;
-    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.camera.far = 30;
+    keyLight.shadow.bias = -0.0004;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x7c9eff, 0.75);
+    const rimLight = new THREE.DirectionalLight(SCENE_COLORS.plumGlow, 0.65);
     rimLight.position.set(-5, 4, -4);
     scene.add(rimLight);
 
     const stageGroup = new THREE.Group();
     scene.add(stageGroup);
 
-    const floorGeom = new THREE.PlaneGeometry(18, 12);
+    // Botanical Pine cutting mat floor
+    const floorGeom = new THREE.PlaneGeometry(20, 14);
     const floorMat = new THREE.MeshStandardMaterial({
       color: SCENE_COLORS.stageBg,
-      roughness: 0.92,
-      metalness: 0.05,
+      roughness: 0.94,
+      metalness: 0.04,
     });
     const floor = new THREE.Mesh(floorGeom, floorMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.42;
+    floor.position.y = -0.44;
     floor.receiveShadow = true;
     stageGroup.add(floor);
 
-    const gridHelper = new THREE.GridHelper(14, 18, SCENE_COLORS.gridCenter, SCENE_COLORS.gridLine);
-    gridHelper.position.y = -0.41;
+    const gridHelper = new THREE.GridHelper(16, 20, SCENE_COLORS.gridCenter, SCENE_COLORS.gridLine);
+    gridHelper.position.y = -0.43;
     stageGroup.add(gridHelper);
 
     const geometriesToDispose: THREE.BufferGeometry[] = [floorGeom];
@@ -417,21 +424,34 @@ export function HeroProductCockpit3D({
 
     const slabGeom = new THREE.BoxGeometry(1.24, 0.22, 1.44);
     const topPlateGeom = new THREE.PlaneGeometry(1.2, 1.4);
+    const pedestalGeom = new THREE.BoxGeometry(1.36, 0.08, 1.56);
     const edgeGeom = new THREE.EdgesGeometry(slabGeom);
     const edgeMat = new THREE.LineBasicMaterial({
       color: SCENE_COLORS.wireframeEdge,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.35,
     });
 
-    geometriesToDispose.push(slabGeom, topPlateGeom, edgeGeom);
+    geometriesToDispose.push(slabGeom, topPlateGeom, pedestalGeom, edgeGeom);
     materialsToDispose.push(edgeMat);
 
     slabPositions.forEach((pos, idx) => {
+      // Tiered architectural pedestal base
+      const pedMat = new THREE.MeshStandardMaterial({
+        color: SCENE_COLORS.pedestalBase,
+        roughness: 0.85,
+        metalness: 0.05,
+      });
+      materialsToDispose.push(pedMat);
+      const pedestal = new THREE.Mesh(pedestalGeom, pedMat);
+      pedestal.position.set(pos.x, pos.y - 0.15, pos.z);
+      pedestal.receiveShadow = true;
+      stageGroup.add(pedestal);
+
       const mat = new THREE.MeshStandardMaterial({
         color: idx === 2 ? SCENE_COLORS.slabGateBody : SCENE_COLORS.slabBody,
-        roughness: 0.65,
-        metalness: 0.06,
+        roughness: 0.70,
+        metalness: 0.04,
       });
       baseMaterials.push(mat);
       materialsToDispose.push(mat);
@@ -447,9 +467,8 @@ export function HeroProductCockpit3D({
       const wireframe = new THREE.LineSegments(edgeGeom, edgeMat);
       slab.add(wireframe);
 
-      // Top readable CanvasTexture face mounted cleanly above slab
       const topMat = new THREE.MeshStandardMaterial({
-        roughness: 0.55,
+        roughness: 0.52,
         metalness: 0.02,
       });
       materialsToDispose.push(topMat);
@@ -462,7 +481,6 @@ export function HeroProductCockpit3D({
       topPlates.push(topPlate);
     });
 
-    // Rebuild slab CanvasTextures cleanly on state change
     const rebuildSlabTextures = () => {
       const sc = scenarioRef.current;
       const sel = selectedStageRef.current;
@@ -479,21 +497,21 @@ export function HeroProductCockpit3D({
           idx === 2
             ? app
               ? 'Approved'
-              : 'Held'
+              : 'Gated'
             : idx === 3
             ? app
               ? 'Dispatched'
               : 'Waiting'
-            : 'Ready';
+            : 'Validated';
 
         const accent =
           isDone
-            ? '#1B523A'
+            ? '#2A7258'
             : idx === 2
-            ? '#3B6BFF'
+            ? '#6A4C75'
             : isSel
-            ? '#3B6BFF'
-            : '#22283A';
+            ? '#6A4C75'
+            : '#1A4738';
 
         const tex = drawSlabTexture(
           st.code,
@@ -515,47 +533,60 @@ export function HeroProductCockpit3D({
     refreshTexturesRef.current = rebuildSlabTextures;
     rebuildSlabTextures();
 
-    // Firewall Physical Barrier Arm on Slab 03
-    const gatePostGeom = new THREE.BoxGeometry(0.08, 0.56, 0.08);
-    const gateArmGeom = new THREE.BoxGeometry(0.11, 0.09, 1.24);
+    // Physical Firewall Barrier Gate on Slab 03 (Muted Mulberry Plum)
+    const gatePostGeom = new THREE.BoxGeometry(0.09, 0.58, 0.09);
+    const gateArmGeom = new THREE.BoxGeometry(0.12, 0.10, 1.28);
+    const gatePulseRingGeom = new THREE.RingGeometry(0.25, 0.32, 24);
     const gateMat = new THREE.MeshStandardMaterial({
-      color: SCENE_COLORS.cobalt,
-      roughness: 0.35,
-      metalness: 0.15,
-      emissive: new THREE.Color(SCENE_COLORS.cobalt),
-      emissiveIntensity: 0.18,
+      color: SCENE_COLORS.plumAccent,
+      roughness: 0.38,
+      metalness: 0.12,
+      emissive: new THREE.Color(SCENE_COLORS.plumAccent),
+      emissiveIntensity: 0.20,
     });
-    geometriesToDispose.push(gatePostGeom, gateArmGeom);
-    materialsToDispose.push(gateMat);
+    const pulseRingMat = new THREE.MeshBasicMaterial({
+      color: SCENE_COLORS.plumGlow,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.65,
+    });
+    geometriesToDispose.push(gatePostGeom, gateArmGeom, gatePulseRingGeom);
+    materialsToDispose.push(gateMat, pulseRingMat);
 
     const gatePivot = new THREE.Group();
-    gatePivot.position.set(slabPositions[2].x - 0.56, slabPositions[2].y + 0.14, slabPositions[2].z - 0.62);
+    gatePivot.position.set(slabPositions[2].x - 0.56, slabPositions[2].y + 0.14, slabPositions[2].z - 0.64);
     stageGroup.add(gatePivot);
 
     const gatePost = new THREE.Mesh(gatePostGeom, gateMat);
-    gatePost.position.set(0, 0.24, 0);
+    gatePost.position.set(0, 0.25, 0);
     gatePost.castShadow = true;
     gatePivot.add(gatePost);
 
     const gateArmGroup = new THREE.Group();
-    gateArmGroup.position.set(0, 0.45, 0);
+    gateArmGroup.position.set(0, 0.46, 0);
     gatePivot.add(gateArmGroup);
 
     const gateArm = new THREE.Mesh(gateArmGeom, gateMat);
-    gateArm.position.set(0, 0, 0.62);
+    gateArm.position.set(0, 0, 0.64);
     gateArm.castShadow = true;
     gateArmGroup.add(gateArm);
 
-    // Connector pipeline spline & glowing Cobalt execution block
+    // Luminous Approval Pulse Ring mounted flush on Slab 03 surface
+    const pulseRingMesh = new THREE.Mesh(gatePulseRingGeom, pulseRingMat);
+    pulseRingMesh.rotation.x = -Math.PI / 2;
+    pulseRingMesh.position.set(slabPositions[2].x, slabPositions[2].y + 0.115, slabPositions[2].z);
+    stageGroup.add(pulseRingMesh);
+
+    // Pipeline data spline & Mulberry Plum execution block
     const trackPoints = slabPositions.map((p) => new THREE.Vector3(p.x, p.y + 0.15, p.z));
     const curve = new THREE.CatmullRomCurve3(trackPoints, false, 'centripetal', 0.25);
-    const tubeGeom = new THREE.TubeGeometry(curve, 64, 0.036, 8, false);
+    const tubeGeom = new THREE.TubeGeometry(curve, 64, 0.038, 8, false);
     const tubeMat = new THREE.MeshStandardMaterial({
-      color: SCENE_COLORS.cobalt,
-      roughness: 0.38,
-      metalness: 0.15,
-      emissive: new THREE.Color(SCENE_COLORS.cobalt),
-      emissiveIntensity: 0.22,
+      color: SCENE_COLORS.plumGlow,
+      roughness: 0.42,
+      metalness: 0.12,
+      emissive: new THREE.Color(SCENE_COLORS.plumAccent),
+      emissiveIntensity: 0.24,
     });
     geometriesToDispose.push(tubeGeom);
     materialsToDispose.push(tubeMat);
@@ -565,11 +596,11 @@ export function HeroProductCockpit3D({
 
     const packetGeom = new THREE.BoxGeometry(0.22, 0.22, 0.22);
     const packetMat = new THREE.MeshStandardMaterial({
-      color: SCENE_COLORS.cobalt,
-      roughness: 0.25,
-      metalness: 0.2,
-      emissive: new THREE.Color(SCENE_COLORS.cobalt),
-      emissiveIntensity: 0.35,
+      color: SCENE_COLORS.plumAccent,
+      roughness: 0.30,
+      metalness: 0.15,
+      emissive: new THREE.Color(SCENE_COLORS.plumAccent),
+      emissiveIntensity: 0.32,
     });
     geometriesToDispose.push(packetGeom);
     materialsToDispose.push(packetMat);
@@ -582,8 +613,6 @@ export function HeroProductCockpit3D({
     const pointer = new THREE.Vector2();
     let targetRotX = 0;
     let targetRotY = 0;
-    let targetLookX = 0;
-    let currentLookX = 0;
     let packetProgress = 0.0;
     let cycleClock = 0;
     let animId = 0;
@@ -664,6 +693,9 @@ export function HeroProductCockpit3D({
     window.addEventListener('resize', handleResize);
 
     let lastTime = performance.now();
+    let currentLookAtX = 0;
+    let currentLookAtY = -0.05;
+    let currentLookAtZ = 0;
 
     const animate = (now: number) => {
       animId = requestAnimationFrame(animate);
@@ -674,13 +706,43 @@ export function HeroProductCockpit3D({
 
       const currentSelected = selectedStageRef.current;
       const isApproved = approvedRef.current;
+      const activePreset = cameraPresetRef.current;
 
-      // Focus shift cleanly toward selected slab
-      targetLookX = slabPositions[currentSelected].x * 0.14;
-      currentLookX += (targetLookX - currentLookX) * (reducedMotion ? 1 : 0.1);
-      camera.lookAt(currentLookX, -0.05, 0);
+      // Camera preset coordinates lerp
+      let targetCamX = 5.4;
+      let targetCamY = 5.1;
+      let targetCamZ = 7.0;
+      let targetLookAtX = slabPositions[currentSelected].x * 0.14;
+      let targetLookAtY = -0.05;
+      let targetLookAtZ = 0;
 
-      // Smooth 3D entrance drop & active lift
+      if (activePreset === 'overview') {
+        targetCamX = 0.1;
+        targetCamY = 8.5;
+        targetCamZ = 4.2;
+        targetLookAtX = 0;
+        targetLookAtY = 0;
+        targetLookAtZ = 0;
+      } else if (activePreset === 'gate') {
+        targetCamX = 2.4;
+        targetCamY = 3.6;
+        targetCamZ = 5.0;
+        targetLookAtX = slabPositions[2].x;
+        targetLookAtY = slabPositions[2].y;
+        targetLookAtZ = slabPositions[2].z;
+      }
+
+      const camLerp = reducedMotion ? 1 : 0.09;
+      camera.position.x += (targetCamX - camera.position.x) * camLerp;
+      camera.position.y += (targetCamY - camera.position.y) * camLerp;
+      camera.position.z += (targetCamZ - camera.position.z) * camLerp;
+
+      currentLookAtX += (targetLookAtX - currentLookAtX) * camLerp;
+      currentLookAtY += (targetLookAtY - currentLookAtY) * camLerp;
+      currentLookAtZ += (targetLookAtZ - currentLookAtZ) * camLerp;
+      camera.lookAt(currentLookAtX, currentLookAtY, currentLookAtZ);
+
+      // Smooth 3D entrance drop & active node lift
       const loadElapsed = Math.min(1, (now - mountStart) / 720);
       const loadEase = 1 - Math.pow(1 - loadElapsed, 3);
 
@@ -700,13 +762,19 @@ export function HeroProductCockpit3D({
         }
       });
 
-      // Lift Cobalt Checkpoint Gate smoothly when approved
+      // Lift Mulberry Checkpoint Barrier Arm smoothly when authorized
       const targetGateRot = isApproved ? -Math.PI / 2.1 : 0;
       gateArmGroup.rotation.x += (targetGateRot - gateArmGroup.rotation.x) * (reducedMotion ? 1 : 0.15);
-      gateMat.color.setHex(isApproved ? SCENE_COLORS.sage : SCENE_COLORS.cobalt);
-      gateMat.emissive.setHex(isApproved ? SCENE_COLORS.sage : SCENE_COLORS.cobalt);
+      gateMat.color.setHex(isApproved ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumAccent);
+      gateMat.emissive.setHex(isApproved ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumAccent);
 
-      // Continuous data flow patrol -> pauses at Gate 03 until approved -> commits to 04
+      // Luminous pulse ring breathing modulation
+      const pulseScale = isApproved ? 1.0 : 1.0 + Math.sin(now * 0.003) * 0.08;
+      pulseRingMesh.scale.set(pulseScale, pulseScale, 1);
+      pulseRingMat.color.setHex(isApproved ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumGlow);
+      pulseRingMat.opacity = isApproved ? 0.35 : 0.55 + Math.sin(now * 0.003) * 0.15;
+
+      // Data pipeline execution block patrol -> holds at Gate 03 until approved -> commits to 04
       if (reducedMotion) {
         packetProgress = isApproved ? 1.0 : 0.61;
       } else if (isApproved) {
@@ -722,8 +790,8 @@ export function HeroProductCockpit3D({
       const pt = curve.getPointAt(THREE.MathUtils.clamp(packetProgress, 0, 1));
       packetMesh.position.set(pt.x, pt.y + 0.13, pt.z);
       const doneState = isApproved && packetProgress >= 0.95;
-      packetMat.color.setHex(doneState ? SCENE_COLORS.sage : SCENE_COLORS.cobalt);
-      packetMat.emissive.setHex(doneState ? SCENE_COLORS.sage : SCENE_COLORS.cobalt);
+      packetMat.color.setHex(doneState ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumAccent);
+      packetMat.emissive.setHex(doneState ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumAccent);
 
       stageGroup.rotation.x += (targetRotX - stageGroup.rotation.x) * 0.1;
       stageGroup.rotation.y += (targetRotY - stageGroup.rotation.y) * 0.1;
@@ -768,32 +836,36 @@ export function HeroProductCockpit3D({
 
   return (
     <div className="paper-surface p-3 space-y-3 overflow-hidden">
-      {/* Inner Studio Chrome Frame (concentric radius 16 - 6 = 10px) */}
-      <div className="rounded-[10px] overflow-hidden border border-border bg-[#1D2333]">
-        {/* Dark Slate Stage Header Bar */}
+      {/* Architectural Studio Stage Container */}
+      <div className="rounded-[10px] overflow-hidden border border-border bg-[#16382C]">
+        {/* Stage Header Bar with breadcrumb and status */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/10 text-xs font-mono">
-          <div className="flex items-center gap-2 text-[#C8D0E4]">
-            <span className={`inline-block w-2 h-2 rounded-full ${firewallApproved ? 'bg-sage' : 'bg-cobalt'}`} />
-            <span className="text-white font-medium truncate">{scenario.breadcrumb}</span>
+          <div className="flex items-center gap-2 text-[#E6F1EC]">
+            <span
+              className={`inline-block w-2 h-2 rounded-full ${
+                firewallApproved ? 'bg-[#2A7258]' : 'bg-[#6A4C75]'
+              }`}
+            />
+            <span className="text-[#FCFDFA] font-medium truncate">{scenario.breadcrumb}</span>
           </div>
 
-          <div className="flex items-center gap-3 tabular-nums text-[#9EA9C4]">
+          <div className="flex items-center gap-3 tabular-nums text-[#A3C4B6]">
             <span>1.8s avg</span>
-            <span aria-hidden="true">|</span>
-            <span className={firewallApproved ? 'text-[#6FE3B1] font-medium' : 'text-[#89A8FF] font-medium'}>
+            <span aria-hidden="true" className="opacity-40">|</span>
+            <span className={firewallApproved ? 'text-[#2A7258] font-medium' : 'text-[#9D7AA8] font-medium'}>
               {firewallApproved ? 'Gate approved' : 'Firewall holding'}
             </span>
           </div>
         </div>
 
-        {/* Interactive Isometric 3D Canvas Viewport */}
+        {/* Interactive 3D Canvas Viewport */}
         <div className="relative h-[300px] sm:h-[340px] w-full touch-pan-y">
           {webglReady ? (
             <div
               ref={mountRef}
               className="w-full h-full"
               role="img"
-              aria-label="Interactive 3D architectural workflow pipeline on drafting slate showing Inbound trigger, Agent, Approval Firewall Gate, and External dispatch"
+              aria-label="Interactive 3D architectural workflow pipeline on deep pine drafting mat showing Inbound trigger, Agent, Approval Firewall Gate, and External dispatch"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center p-5">
@@ -805,8 +877,8 @@ export function HeroProductCockpit3D({
                     onClick={() => setSelectedStage(st.id)}
                     className={`p-3 rounded-[8px] border text-left transition-colors ${
                       selectedStage === st.id
-                        ? 'bg-white border-cobalt text-ink'
-                        : 'bg-[#252C40] border-white/10 text-white'
+                        ? 'bg-[#FCFDFA] border-primary text-ink'
+                        : 'bg-[#1D4536] border-white/10 text-[#FCFDFA]'
                     }`}
                   >
                     <div className="text-[11px] font-mono opacity-75 mb-1">{st.code}</div>
@@ -820,23 +892,41 @@ export function HeroProductCockpit3D({
             </div>
           )}
 
-          {/* Subtle bottom-left hint */}
-          <div className="pointer-events-none absolute bottom-3 left-4 text-[11px] font-mono text-[#9EA9C4]">
-            Click any 3D module to inspect · Drag pointer to tilt
+          {/* Interactive Camera Perspective Controls (Top-Left inside 3D stage) */}
+          <div className="absolute top-3 left-3 flex items-center gap-1 p-1 rounded-[8px] bg-[#1D4536]/90 border border-white/10 backdrop-blur-xs select-none">
+            <span className="text-[10px] font-mono text-[#A3C4B6] px-1.5 hidden sm:inline flex items-center gap-1">
+              <Eye className="w-3 h-3 text-[#A3C4B6]" strokeWidth={1.5} />
+              view:
+            </span>
+            {(['isometric', 'overview', 'gate'] as CameraPreset[]).map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setCameraPreset(preset)}
+                className={`px-2 py-0.5 rounded-[5px] text-[11px] font-mono capitalize transition-colors min-h-[26px] ${
+                  cameraPreset === preset
+                    ? 'bg-[#6A4C75] text-[#FCFDFA] font-medium shadow-xs'
+                    : 'text-[#A3C4B6] hover:text-[#FCFDFA]'
+                }`}
+                aria-label={`Switch camera view to ${preset}`}
+              >
+                {preset === 'gate' ? 'Gate focus' : preset}
+              </button>
+            ))}
           </div>
 
-          {/* Quick Scenario Pill Switcher Top-Right inside Stage */}
+          {/* Scenario Selector (Top-Right inside 3D stage) */}
           {onScenarioChange && (
-            <div className="hidden sm:flex items-center gap-1 absolute top-3 right-3 p-1 rounded-[8px] bg-[#252C40]/90 border border-white/10">
+            <div className="hidden sm:flex items-center gap-1 absolute top-3 right-3 p-1 rounded-[8px] bg-[#1D4536]/90 border border-white/10 backdrop-blur-xs select-none">
               {(Object.values(COCKPIT_SCENARIOS) as ScenarioSpec[]).map((sc) => (
                 <button
                   key={sc.id}
                   type="button"
                   onClick={() => onScenarioChange(sc.id)}
-                  className={`px-2.5 py-1 rounded-[5px] text-[11px] font-mono transition-colors ${
+                  className={`px-2.5 py-1 rounded-[5px] text-[11px] font-mono transition-colors min-h-[28px] ${
                     scenarioId === sc.id
-                      ? 'bg-primary text-white font-medium'
-                      : 'text-[#C8D0E4] hover:text-white'
+                      ? 'bg-primary text-[#FCFDFA] font-medium'
+                      : 'text-[#A3C4B6] hover:text-[#FCFDFA]'
                   }`}
                 >
                   {sc.id}
@@ -844,10 +934,15 @@ export function HeroProductCockpit3D({
               ))}
             </div>
           )}
+
+          {/* Quiet bottom hint */}
+          <div className="pointer-events-none absolute bottom-3 left-4 text-[11px] font-mono text-[#A3C4B6] select-none">
+            Click slab to inspect / Drag to tilt perspective
+          </div>
         </div>
       </div>
 
-      {/* Crisp DOM Inspector Strip below 3D stage */}
+      {/* DOM Inspector Strip below 3D stage */}
       <div className="space-y-2.5">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {scenario.stages.map((stage) => {
@@ -877,7 +972,7 @@ export function HeroProductCockpit3D({
             <div className="flex items-center gap-2 text-xs text-ink-muted">
               <Terminal className="w-3.5 h-3.5 text-ink-light shrink-0" strokeWidth={1.5} />
               <span className="font-medium text-ink">{currentStage.system}</span>
-              <span aria-hidden="true" className="text-border-strong">|</span>
+              <span aria-hidden="true" className="text-border-strong opacity-40">|</span>
               <span className="font-mono text-[11px] tabular-nums">{currentStage.latency}</span>
             </div>
             <pre className="font-mono text-[11px] sm:text-xs text-ink-muted overflow-x-auto no-scrollbar">

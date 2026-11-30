@@ -37,9 +37,13 @@ const forbiddenPatterns = [
   { name: 'TEXT_BLACK', re: /\btext-black\b/i },
   { name: 'CHARCOAL', re: /\bcharcoal\b/i },
   { name: 'NAVY', re: /\bnavy\b/i },
-  { name: 'FONT_EXTRABOLD', re: /\bfont-(extrabold|black)\b/ },
+  { name: 'COBALT_OR_BLUE', re: /#2B59FF\b|#1E44D6\b|#EEF2FF\b|\bcobalt\b|0x2b59ff\b/i },
+  { name: 'DARK_SLATE', re: /#1D2333\b|#22283A\b|0x22283a\b|0x1d2333\b/i },
+  { name: 'ORANGE_TERRACOTTA', re: /#E07A5F\b|#E06D53\b|#C2573F\b|\borange-(400|500|600)\b/i },
+  { name: 'FONT_BOLD_OR_HEAVIER', re: /\bfont-(bold|extrabold|black)\b/ },
   { name: 'SLOP_ANIMATION', re: /\banimate-(pulse|bounce|ping|float)\b/ },
   { name: 'SLOP_EMOJI', re: /[🚀⚡✨🤖🎉]/ },
+  { name: 'MIDDLE_DOT', re: /[•·]/ },
 ];
 
 let totalViolations = 0;
@@ -66,7 +70,7 @@ targetFiles.forEach((file) => {
     });
   });
 });
-assert(totalViolations === 0, 'Zero forbidden colors, weight-800 headings, pulsing animations, or UI emojis found');
+assert(totalViolations === 0, 'Zero forbidden colors, cobalt/orange/slate, font weights >600, pulsing animations, or UI emojis found');
 
 // -----------------------------------------------------------------------------
 // CHECK 2: COMPLETE PURGE OF OBSOLETE PROTOTYPE & ABSTRACT 3D SLOP FILES

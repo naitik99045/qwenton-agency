@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope, Plus_Jakarta_Sans, IBM_Plex_Mono } from 'next/font/google';
+import { Instrument_Sans, Bricolage_Grotesque, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 
-const sans = Manrope({
+const sans = Instrument_Sans({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-sans',
   weight: ['400', '500', '600'],
 });
 
-const display = Plus_Jakarta_Sans({
+const display = Bricolage_Grotesque({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-display',
@@ -20,11 +20,11 @@ const mono = IBM_Plex_Mono({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-mono',
-  weight: ['400', '500', '600'],
+  weight: ['400', '500'],
 });
 
 export const viewport: Viewport = {
-  themeColor: '#F7F8FC',
+  themeColor: '#F4F6F4',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -71,7 +71,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
       </head>
-      <body className="h-full font-sans bg-canvas text-ink antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
+      <body className="h-full font-sans bg-canvas text-ink antialiased selection:bg-primary-light selection:text-primary-deep overflow-x-hidden">
         {children}
       </body>
     </html>

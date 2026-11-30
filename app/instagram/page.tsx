@@ -341,7 +341,7 @@ export default function InstagramAutomationPage() {
                 <Instagram className="w-5 h-5 text-approval-amber" />
               </div>
               <div>
-                <h1 className="text-2xl font-black text-ink tracking-tight flex items-center gap-2">
+                <h1 className="text-2xl font-semibold text-ink tracking-tight flex items-center gap-2">
                   <span>Instagram Reels & Auto DM Engine</span>
                   <Badge variant="info" className="text-[10px]">
                     Auto Replies

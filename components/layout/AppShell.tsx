@@ -226,7 +226,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
               <div>
                 <div className="font-bold text-base text-ink tracking-tight flex items-center gap-1.5 font-display">
-                  qwenton<span className="text-primary font-extrabold">agents</span>
+                  qwenton<span className="text-primary font-semibold">agents</span>
                 </div>
                 <div className="text-[10px] text-ink-muted uppercase tracking-wider font-semibold font-mono">
                   Autonomous Workforce
