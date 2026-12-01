@@ -21,11 +21,12 @@ export function ScrollProgressBar() {
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 pointer-events-none h-[3px] bg-border/40">
+    <div className="fixed top-0 left-0 right-0 z-50 pointer-events-none h-[3px] bg-[#1A4738]/10">
       <div
-        className="h-full bg-primary transition-all duration-100 ease-out"
+        className="h-full bg-[#6A4C75] transition-[width] duration-100 ease-out"
         style={{ width: `${scrollProgress}%` }}
         role="progressbar"
+        aria-label="Page reading progress"
         aria-valuenow={Math.round(scrollProgress)}
         aria-valuemin={0}
         aria-valuemax={100}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Bot,
@@ -25,26 +25,75 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 
-export type ShowcasePillar = 'agent-studio' | 'workflow-studio' | 'workforce-swarm' | 'approval-firewall';
+export type ShowcasePillar =
+  | 'agent-studio'
+  | 'workflow-studio'
+  | 'workforce-swarm'
+  | 'approval-firewall';
+
+const PILLAR_KEYS: ShowcasePillar[] = [
+  'agent-studio',
+  'workflow-studio',
+  'workforce-swarm',
+  'approval-firewall',
+];
 
 export function AllRounderStudioShowcase() {
   const [activePillar, setActivePillar] = useState<ShowcasePillar>('agent-studio');
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // Timer refs for StrictMode-safe cleanup
+  const compileTimersRef = useRef<number[]>([]);
+  const ticketTimersRef = useRef<number[]>([]);
+  const workflowTimersRef = useRef<number[]>([]);
+  const swarmIntervalRef = useRef<number | null>(null);
+
+  const clearCompileTimers = () => {
+    compileTimersRef.current.forEach((id) => window.clearTimeout(id));
+    compileTimersRef.current = [];
+  };
+
+  const clearTicketTimers = () => {
+    ticketTimersRef.current.forEach((id) => window.clearTimeout(id));
+    ticketTimersRef.current = [];
+  };
+
+  const clearWorkflowTimers = () => {
+    workflowTimersRef.current.forEach((id) => window.clearTimeout(id));
+    workflowTimersRef.current = [];
+  };
+
+  const clearSwarmInterval = () => {
+    if (swarmIntervalRef.current !== null) {
+      window.clearInterval(swarmIntervalRef.current);
+      swarmIntervalRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearCompileTimers();
+      clearTicketTimers();
+      clearWorkflowTimers();
+      clearSwarmInterval();
+    };
+  }, []);
 
   // ==========================================
   // TAB 1: AGENT STUDIO STATE
   // ==========================================
   const [promptInput, setPromptInput] = useState<string>(
-    'Monitor Zendesk tickets, search Knowledge Hub for solutions, draft friendly replies, and ask for approval on refund requests.'
+    'Monitor inbound support webhooks, search Knowledge Hub and Notion for policy rules, draft Gmail replies, and pause refunds for approval.'
   );
   const [isGeneratingAgent, setIsGeneratingAgent] = useState<boolean>(false);
   const [compileLines, setCompileLines] = useState<string[]>([
-    '0.08s  Parsed intent: Zendesk triage + refund gate',
-    '0.19s  Bound Knowledge Hub policy index (Refund v3.2)',
-    '0.31s  Locked Approval Firewall on mutations > $20',
+    '0.08s  Parsed intent: Support triage + refund gate',
+    '0.19s  Bound Knowledge Hub and Notion policy index (Refund v3.2)',
+    '0.31s  Locked Approval Firewall on Gmail sends and mutations > $20',
   ]);
   const [permissions, setPermissions] = useState({
     readDocs: true,
-    draftZendesk: true,
+    draftGmail: true,
     directSend: false,
     requireApprovalRefunds: true,
   });
@@ -52,41 +101,53 @@ export function AllRounderStudioShowcase() {
   const [ticketTraceStep, setTicketTraceStep] = useState<number>(4);
 
   const runCompileStream = (targetLabel: string) => {
+    clearCompileTimers();
     setIsGeneratingAgent(true);
     setCompileLines([]);
     setTicketTraceStep(0);
 
-    setTimeout(() => {
-      setCompileLines([`0.08s  Parsed intent: ${targetLabel}`]);
-    }, 120);
-    setTimeout(() => {
-      setCompileLines((prev) => [...prev, '0.19s  Bound read-only Knowledge Hub retrieval']);
-    }, 260);
-    setTimeout(() => {
-      setCompileLines((prev) => [...prev, '0.32s  Locked Approval Firewall checkpoint on mutations']);
-      setIsGeneratingAgent(false);
-    }, 420);
+    compileTimersRef.current.push(
+      window.setTimeout(() => {
+        setCompileLines([`0.08s  Parsed intent: ${targetLabel}`]);
+      }, 120),
+      window.setTimeout(() => {
+        setCompileLines((prev) => [
+          ...prev,
+          '0.19s  Bound read-only Knowledge Hub and Notion retrieval',
+        ]);
+      }, 260),
+      window.setTimeout(() => {
+        setCompileLines((prev) => [
+          ...prev,
+          '0.32s  Locked Approval Firewall checkpoint on external mutations',
+        ]);
+        setIsGeneratingAgent(false);
+      }, 420)
+    );
   };
 
   const handleGenerateAgent = () => {
     if (isGeneratingAgent) return;
     const summary = promptInput.toLowerCase().includes('lead')
-      ? 'Inbound lead enrichment + SDR email gate'
-      : 'Zendesk triage + financial refund firewall';
+      ? 'Inbound lead enrichment + Gmail outreach gate'
+      : 'Support triage + Gmail and refund firewall';
     runCompileStream(summary);
   };
 
   const handleSimulateTicket = () => {
     if (isSimulatingTicket) return;
+    clearTicketTimers();
     setIsSimulatingTicket(true);
     setTicketTraceStep(1);
 
-    setTimeout(() => setTicketTraceStep(2), 450);
-    setTimeout(() => setTicketTraceStep(3), 900);
-    setTimeout(() => {
-      setTicketTraceStep(4);
-      setIsSimulatingTicket(false);
-    }, 1350);
+    ticketTimersRef.current.push(
+      window.setTimeout(() => setTicketTraceStep(2), 450),
+      window.setTimeout(() => setTicketTraceStep(3), 900),
+      window.setTimeout(() => {
+        setTicketTraceStep(4);
+        setIsSimulatingTicket(false);
+      }, 1350)
+    );
   };
 
   // ==========================================
@@ -100,7 +161,7 @@ export function AllRounderStudioShowcase() {
     {
       id: 'trigger',
       title: 'Webhook trigger',
-      subtitle: 'Typeform / Inbound lead',
+      subtitle: 'Inbound REST webhook',
       type: 'Event listener',
       icon: Zap,
       schema: '{ email: "sarah@acme.com", company: "Acme Corp", seats: 45 }',
@@ -110,11 +171,11 @@ export function AllRounderStudioShowcase() {
     {
       id: 'enrich',
       title: 'Enrichment agent',
-      subtitle: 'Firmographics lookup',
+      subtitle: 'Perplexity + Notion lookup',
       type: 'Agent node',
       icon: Bot,
-      schema: '{ enrichedRevenue: "$18M ARR", employeeCount: 140, techStack: ["Salesforce", "PostgreSQL"] }',
-      policy: 'Strict JSON schema verification with cached company fallback.',
+      schema: '{ enrichedRevenue: "$18M ARR", employeeCount: 140, workspace: "Notion + Drive" }',
+      policy: 'Strict JSON schema verification with cached Knowledge Hub fallback.',
       status: 'Validated',
     },
     {
@@ -130,10 +191,10 @@ export function AllRounderStudioShowcase() {
     {
       id: 'action',
       title: 'External dispatch',
-      subtitle: 'Send email and update CRM',
+      subtitle: 'Send Gmail and notify Slack',
       type: 'External mutation',
       icon: CheckCircle2,
-      schema: '{ salesforceId: "OPP-90214", sendgridStatus: "QUEUED_PENDING_APPROVAL" }',
+      schema: '{ gmailMessageId: "GM-90214", slackStatus: "QUEUED_PENDING_APPROVAL" }',
       policy: 'Server-authenticated REST dispatch with zero client token exposure.',
       status: 'Guaranteed delivery',
     },
@@ -141,53 +202,63 @@ export function AllRounderStudioShowcase() {
 
   const handleRunWorkflow = () => {
     if (isWorkflowRunning) return;
+    clearWorkflowTimers();
     setIsWorkflowRunning(true);
     setWorkflowActiveStep(1);
     setSelectedNodeId('trigger');
 
-    setTimeout(() => {
-      setWorkflowActiveStep(2);
-      setSelectedNodeId('enrich');
-    }, 550);
-
-    setTimeout(() => {
-      setWorkflowActiveStep(3);
-      setSelectedNodeId('firewall');
-    }, 1150);
-
-    setTimeout(() => {
-      setWorkflowActiveStep(4);
-      setSelectedNodeId('action');
-      setIsWorkflowRunning(false);
-    }, 1750);
+    workflowTimersRef.current.push(
+      window.setTimeout(() => {
+        setWorkflowActiveStep(2);
+        setSelectedNodeId('enrich');
+      }, 550),
+      window.setTimeout(() => {
+        setWorkflowActiveStep(3);
+        setSelectedNodeId('firewall');
+      }, 1150),
+      window.setTimeout(() => {
+        setWorkflowActiveStep(4);
+        setSelectedNodeId('action');
+        setIsWorkflowRunning(false);
+      }, 1750)
+    );
   };
 
   // ==========================================
   // TAB 3: WORKFORCE SWARMS STATE
   // ==========================================
   const [isSwarmRunning, setIsSwarmRunning] = useState<boolean>(false);
-  const [swarmProgress, setSwarmProgress] = useState({ researcher: 100, analyst: 100, drafter: 100 });
+  const [swarmProgress, setSwarmProgress] = useState({
+    researcher: 100,
+    analyst: 100,
+    drafter: 100,
+  });
   const [swarmStage, setSwarmStage] = useState<'idle' | 'running' | 'completed'>('completed');
 
   const handleDispatchSwarm = () => {
     if (isSwarmRunning) return;
+    clearSwarmInterval();
     setIsSwarmRunning(true);
     setSwarmStage('running');
     setSwarmProgress({ researcher: 0, analyst: 0, drafter: 0 });
 
-    const interval = setInterval(() => {
+    swarmIntervalRef.current = window.setInterval(() => {
       setSwarmProgress((prev) => {
         const nextResearcher = Math.min(100, prev.researcher + 25);
         const nextAnalyst = Math.min(100, prev.analyst + 18);
         const nextDrafter = Math.min(100, prev.drafter + 12);
 
         if (nextResearcher >= 100 && nextAnalyst >= 100 && nextDrafter >= 100) {
-          clearInterval(interval);
+          clearSwarmInterval();
           setIsSwarmRunning(false);
           setSwarmStage('completed');
           return { researcher: 100, analyst: 100, drafter: 100 };
         }
-        return { researcher: nextResearcher, analyst: nextAnalyst, drafter: nextDrafter };
+        return {
+          researcher: nextResearcher,
+          analyst: nextAnalyst,
+          drafter: nextDrafter,
+        };
       });
     }, 100);
   };
@@ -195,31 +266,67 @@ export function AllRounderStudioShowcase() {
   // ==========================================
   // TAB 4: HUMAN APPROVAL FIREWALL STATE
   // ==========================================
-  const [approvalDecision, setApprovalDecision] = useState<'pending' | 'approved' | 'rejected'>('pending');
-  const [rejectionReason, setRejectionReason] = useState<string>('Revise contract terms to Net 15 before sending.');
+  const [approvalDecision, setApprovalDecision] = useState<'pending' | 'approved' | 'rejected'>(
+    'pending'
+  );
+  const [rejectionReason, setRejectionReason] = useState<string>(
+    'Revise contract terms to Net 15 before sending.'
+  );
   const [isPromptingRejection, setIsPromptingRejection] = useState<boolean>(false);
 
+  const handleTabSelect = (key: ShowcasePillar) => {
+    setActivePillar(key);
+  };
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % PILLAR_KEYS.length;
+    else if (e.key === 'ArrowLeft')
+      nextIdx = (idx - 1 + PILLAR_KEYS.length) % PILLAR_KEYS.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = PILLAR_KEYS.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      setActivePillar(PILLAR_KEYS[nextIdx]);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
+
+  const pillarTabs = [
+    { key: 'agent-studio', label: 'Agent studio', icon: Bot },
+    { key: 'workflow-studio', label: 'Workflow graph', icon: GitFork },
+    { key: 'workforce-swarm', label: 'Workforce swarms', icon: Users },
+    { key: 'approval-firewall', label: 'Approval firewall', icon: ShieldCheck },
+  ] as const;
+
   return (
-    <div id="studio-demo" className="paper-surface p-4 sm:p-6">
+    <div id="studio-demo" className="paper-surface p-4 sm:p-6 min-w-0">
       {/* Top Bar: Quiet segmented navigation + single workspace status text */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border">
-        <div className="flex items-center gap-1.5 p-1 rounded-[10px] bg-surface-inset border border-border overflow-x-auto no-scrollbar">
-          {(
-            [
-              { key: 'agent-studio', label: 'Agent studio', icon: Bot },
-              { key: 'workflow-studio', label: 'Workflow graph', icon: GitFork },
-              { key: 'workforce-swarm', label: 'Workforce swarms', icon: Users },
-              { key: 'approval-firewall', label: 'Approval firewall', icon: ShieldCheck },
-            ] as const
-          ).map((tab) => {
+        <div
+          role="tablist"
+          aria-label="Product studio modules"
+          className="flex items-center gap-1.5 p-1 rounded-[10px] bg-surface-inset border border-border overflow-x-auto no-scrollbar"
+        >
+          {pillarTabs.map((tab, idx) => {
             const TabIcon = tab.icon;
             const active = activePillar === tab.key;
             return (
               <button
                 key={tab.key}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                id={`studio-tab-${tab.key}`}
                 type="button"
-                onClick={() => setActivePillar(tab.key)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs sm:text-sm font-medium transition-colors min-h-[44px] whitespace-nowrap select-none ${
+                role="tab"
+                tabIndex={active ? 0 : -1}
+                aria-selected={active}
+                aria-controls={`studio-panel-${tab.key}`}
+                onClick={() => handleTabSelect(tab.key)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs sm:text-sm font-medium transition-colors min-h-[44px] whitespace-nowrap select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45 ${
                   active
                     ? 'bg-surface-white text-ink shadow-clay-button-subtle border border-border-strong'
                     : 'text-ink-muted hover:text-ink border border-transparent'
@@ -244,11 +351,16 @@ export function AllRounderStudioShowcase() {
           TAB 1: NATURAL LANGUAGE AGENT STUDIO
           ---------------------------------------------------- */}
       {activePillar === 'agent-studio' && (
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div
+          id="studio-panel-agent-studio"
+          role="tabpanel"
+          aria-labelledby="studio-tab-agent-studio"
+          className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+        >
           {/* Left Panel: Configuration & Prompt Builder */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            <div className="p-4 sm:p-5 rounded-panel bg-surface-panel border border-border space-y-3">
-              <div className="flex items-center justify-between">
+          <div className="lg:col-span-5 flex flex-col gap-4 min-w-0">
+            <div className="p-4 sm:p-5 rounded-panel bg-surface-panel border border-border space-y-3 min-w-0">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-mono font-medium text-ink-muted">
                   Prompt-to-agent compiler
                 </span>
@@ -264,7 +376,7 @@ export function AllRounderStudioShowcase() {
                   rows={3}
                   value={promptInput}
                   onChange={(e) => setPromptInput(e.target.value)}
-                  className="w-full p-3 rounded-control text-xs sm:text-sm bg-surface-white border border-border text-ink focus:outline-none focus:border-primary font-sans resize-none"
+                  className="w-full p-3 rounded-control text-base sm:text-sm bg-surface-white border border-border text-ink focus:outline-none focus:border-primary font-sans resize-none"
                   placeholder="Describe what the agent should handle"
                 />
               </div>
@@ -273,32 +385,34 @@ export function AllRounderStudioShowcase() {
                 <span className="text-xs text-ink-muted">Presets</span>
                 <button
                   type="button"
+                  disabled={isGeneratingAgent}
                   onClick={() => {
                     setPromptInput(
-                      'Monitor Zendesk tickets, search Knowledge Hub for solutions, draft friendly replies, and ask for approval on refund requests.'
+                      'Monitor inbound support webhooks, search Knowledge Hub and Notion for policy rules, draft Gmail replies, and pause refunds for approval.'
                     );
                     runCompileStream('Support triage + refund gate');
                   }}
-                  className="text-xs font-medium px-2.5 py-1.5 rounded-[6px] bg-surface-white text-ink-muted hover:text-ink border border-border min-h-[36px]"
+                  className="text-xs font-medium px-3 py-2 rounded-[6px] bg-surface-white text-ink-muted hover:text-ink border border-border min-h-[44px] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45"
                 >
                   Support triage
                 </button>
                 <button
                   type="button"
+                  disabled={isGeneratingAgent}
                   onClick={() => {
                     setPromptInput(
-                      'Enrich inbound Typeform leads with company data, draft personalized email outreach, and hold high-value leads for SDR approval.'
+                      'Enrich inbound webhook leads with Perplexity and Notion data, draft Gmail outreach, and hold proposals for human approval.'
                     );
-                    runCompileStream('Sales qualifier + outbound gate');
+                    runCompileStream('Sales qualifier + Gmail gate');
                   }}
-                  className="text-xs font-medium px-2.5 py-1.5 rounded-[6px] bg-surface-white text-ink-muted hover:text-ink border border-border min-h-[36px]"
+                  className="text-xs font-medium px-3 py-2 rounded-[6px] bg-surface-white text-ink-muted hover:text-ink border border-border min-h-[44px] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45"
                 >
                   Sales qualifier
                 </button>
               </div>
             </div>
 
-            <div className="p-4 sm:p-5 rounded-panel bg-surface-panel border border-border space-y-3">
+            <div className="p-4 sm:p-5 rounded-panel bg-surface-panel border border-border space-y-3 min-w-0">
               <span className="block text-xs font-mono font-medium text-ink-muted">
                 Permission boundaries
               </span>
@@ -312,37 +426,52 @@ export function AllRounderStudioShowcase() {
                     className="mt-0.5 rounded accent-primary"
                   />
                   <div>
-                    <span className="text-xs font-medium text-ink block">Read tickets and knowledge documents</span>
-                    <span className="text-xs text-ink-muted">Semantic search across refund policies and FAQs</span>
+                    <span className="text-xs font-medium text-ink block">
+                      Read Notion pages and Knowledge Hub documents
+                    </span>
+                    <span className="text-xs text-ink-muted">
+                      Semantic search across refund policies and FAQs
+                    </span>
                   </div>
                 </label>
 
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={permissions.draftZendesk}
-                    onChange={(e) => setPermissions({ ...permissions, draftZendesk: e.target.checked })}
+                    checked={permissions.draftGmail}
+                    onChange={(e) => setPermissions({ ...permissions, draftGmail: e.target.checked })}
                     className="mt-0.5 rounded accent-primary"
                   />
                   <div>
-                    <span className="text-xs font-medium text-ink block">Stage draft replies in helpdesk</span>
-                    <span className="text-xs text-ink-muted">Replies stay internal until reviewed</span>
+                    <span className="text-xs font-medium text-ink block">
+                      Stage draft replies in Gmail and Slack
+                    </span>
+                    <span className="text-xs text-ink-muted">
+                      Replies stay internal until reviewed
+                    </span>
                   </div>
                 </label>
 
-                <div className="flex items-start gap-2.5 opacity-60">
+                <div className="flex items-start gap-2.5">
                   <input
                     type="checkbox"
                     checked={permissions.directSend}
                     disabled
+                    aria-label="Direct send without review (blocked by policy)"
                     className="mt-0.5 rounded"
                   />
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-medium text-ink line-through">Direct send without review</span>
-                      <span className="text-[11px] font-mono text-ink-muted">Blocked</span>
+                      <span className="text-xs font-medium text-ink-muted line-through">
+                        Direct send without review
+                      </span>
+                      <span className="text-[11px] font-mono text-[#53395C] font-medium">
+                        Blocked
+                      </span>
                     </div>
-                    <span className="text-xs text-ink-muted">Server blocks unsupervised external sends</span>
+                    <span className="text-xs text-ink-muted">
+                      Server blocks unsupervised external sends
+                    </span>
                   </div>
                 </div>
 
@@ -350,12 +479,18 @@ export function AllRounderStudioShowcase() {
                   <input
                     type="checkbox"
                     checked={permissions.requireApprovalRefunds}
-                    onChange={(e) => setPermissions({ ...permissions, requireApprovalRefunds: e.target.checked })}
+                    onChange={(e) =>
+                      setPermissions({ ...permissions, requireApprovalRefunds: e.target.checked })
+                    }
                     className="mt-0.5 rounded accent-primary"
                   />
                   <div>
-                    <span className="text-xs font-medium text-ink block">Require firewall approval on refunds</span>
-                    <span className="text-xs text-ink-muted">Routes financial credits for 1-click sign-off</span>
+                    <span className="text-xs font-medium text-ink block">
+                      Require firewall approval on refunds
+                    </span>
+                    <span className="text-xs text-ink-muted">
+                      Routes financial credits for 1-click sign-off
+                    </span>
                   </div>
                 </label>
               </div>
@@ -374,8 +509,8 @@ export function AllRounderStudioShowcase() {
           </div>
 
           {/* Right Panel: Generated Agent & Live Sandbox */}
-          <div className="lg:col-span-7 flex flex-col gap-4">
-            <div className="p-4 sm:p-5 rounded-panel bg-surface-white border border-border space-y-4">
+          <div className="lg:col-span-7 flex flex-col gap-4 min-w-0">
+            <div className="p-4 sm:p-5 rounded-panel bg-surface-white border border-border space-y-4 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-control bg-surface-panel border border-border flex items-center justify-center text-ink-muted shrink-0">
@@ -390,15 +525,15 @@ export function AllRounderStudioShowcase() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 rounded-control bg-surface-panel border border-border">
+                <div className="p-3 rounded-control bg-surface-panel border border-border min-w-0">
                   <span className="text-ink-muted block mb-0.5">Trigger event</span>
-                  <span className="font-medium text-ink">Zendesk webhook</span>
+                  <span className="font-medium text-ink">Inbound webhook</span>
                 </div>
-                <div className="p-3 rounded-control bg-surface-panel border border-border">
+                <div className="p-3 rounded-control bg-surface-panel border border-border min-w-0">
                   <span className="text-ink-muted block mb-0.5">Knowledge source</span>
-                  <span className="font-medium text-ink">Refund policy v3.2</span>
+                  <span className="font-medium text-ink">Notion + Files v3.2</span>
                 </div>
-                <div className="p-3 rounded-control bg-surface-panel border border-border">
+                <div className="p-3 rounded-control bg-surface-panel border border-border min-w-0">
                   <span className="text-ink-muted block mb-0.5">Mutation policy</span>
                   <span className="font-medium text-primary-deep">Firewall gated</span>
                 </div>
@@ -417,7 +552,7 @@ export function AllRounderStudioShowcase() {
               )}
             </div>
 
-            <div className="p-4 sm:p-5 rounded-panel bg-surface-white border border-border space-y-3">
+            <div className="p-4 sm:p-5 rounded-panel bg-surface-white border border-border space-y-3 min-w-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs font-mono font-medium text-ink flex items-center gap-2">
                   <Terminal className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
@@ -428,7 +563,7 @@ export function AllRounderStudioShowcase() {
                   disabled={isSimulatingTicket}
                   size="sm"
                   variant="secondary"
-                  className="min-h-[40px]"
+                  className="min-h-[44px]"
                 >
                   <Play className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
                   <span>{isSimulatingTicket ? 'Running trace...' : 'Run sample ticket #4492'}</span>
@@ -436,29 +571,49 @@ export function AllRounderStudioShowcase() {
               </div>
 
               <div className="space-y-2 p-3.5 rounded-control bg-surface-inset border border-border font-mono text-xs tabular-nums">
-                <div className={`flex items-center gap-2 ${ticketTraceStep >= 1 ? 'text-ink' : 'text-ink-light'}`}>
-                  {ticketTraceStep >= 1 ? <Check className="w-4 h-4 text-sage-dark shrink-0" strokeWidth={1.5} /> : <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} />}
+                <div className={`flex items-center gap-2 ${ticketTraceStep >= 1 ? 'text-ink' : 'text-ink-muted'}`}>
+                  {ticketTraceStep >= 1 ? (
+                    <Check className="w-4 h-4 text-sage-dark shrink-0" strokeWidth={1.5} />
+                  ) : (
+                    <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                  )}
                   <span>0.1s  Inbound webhook: Ticket #8921 (Order #4492, $49.00)</span>
                 </div>
 
-                <div className={`flex items-center gap-2 ${ticketTraceStep >= 2 ? 'text-ink' : 'text-ink-light'}`}>
-                  {ticketTraceStep >= 2 ? <Check className="w-4 h-4 text-sage-dark shrink-0" strokeWidth={1.5} /> : <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} />}
+                <div className={`flex items-center gap-2 ${ticketTraceStep >= 2 ? 'text-ink' : 'text-ink-muted'}`}>
+                  {ticketTraceStep >= 2 ? (
+                    <Check className="w-4 h-4 text-sage-dark shrink-0" strokeWidth={1.5} />
+                  ) : (
+                    <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                  )}
                   <span>0.4s  Knowledge match: Refund Policy Section 4.2 (96% score)</span>
                 </div>
 
-                <div className={`flex items-center gap-2 ${ticketTraceStep >= 3 ? 'text-ink' : 'text-ink-light'}`}>
-                  {ticketTraceStep >= 3 ? <Check className="w-4 h-4 text-sage-dark shrink-0" strokeWidth={1.5} /> : <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} />}
-                  <span>0.9s  Response drafted: Staged $49.00 credit memo</span>
+                <div className={`flex items-center gap-2 ${ticketTraceStep >= 3 ? 'text-ink' : 'text-ink-muted'}`}>
+                  {ticketTraceStep >= 3 ? (
+                    <Check className="w-4 h-4 text-sage-dark shrink-0" strokeWidth={1.5} />
+                  ) : (
+                    <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                  )}
+                  <span>0.9s  Response drafted: Staged $49.00 credit memo and Gmail reply</span>
                 </div>
 
-                <div className={`flex items-center gap-2 ${ticketTraceStep >= 4 ? 'text-primary-deep font-medium' : 'text-ink-light'}`}>
-                  {ticketTraceStep >= 4 ? <ShieldAlert className="w-4 h-4 text-primary shrink-0" strokeWidth={1.5} /> : <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} />}
+                <div
+                  className={`flex items-center gap-2 ${
+                    ticketTraceStep >= 4 ? 'text-primary-deep font-medium' : 'text-ink-muted'
+                  }`}
+                >
+                  {ticketTraceStep >= 4 ? (
+                    <ShieldAlert className="w-4 h-4 text-primary shrink-0" strokeWidth={1.5} />
+                  ) : (
+                    <Clock className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                  )}
                   <span>1.4s  Policy gate: Refund &gt; $20 held at Approval Firewall</span>
                 </div>
               </div>
 
               {ticketTraceStep >= 4 && (
-                <div className="p-4 rounded-control bg-primary-light border border-primary/20 space-y-2.5">
+                <div className="p-4 rounded-control bg-primary-light border border-[#6A4C75]/25 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-medium text-primary-deep flex items-center gap-2">
                       <Lock className="w-4 h-4" strokeWidth={1.5} />
@@ -474,7 +629,7 @@ export function AllRounderStudioShowcase() {
                     <button
                       type="button"
                       onClick={() => setActivePillar('approval-firewall')}
-                      className="text-primary-deep font-medium hover:underline flex items-center gap-1 min-h-[36px]"
+                      className="text-primary-deep font-medium hover:underline flex items-center gap-1 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45 rounded-[6px] px-2"
                     >
                       <span>Open in Approval firewall</span>
                       <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
@@ -491,7 +646,12 @@ export function AllRounderStudioShowcase() {
           TAB 2: COMPOSABLE WORKFLOW STUDIO
           ---------------------------------------------------- */}
       {activePillar === 'workflow-studio' && (
-        <div className="mt-6 flex flex-col gap-5">
+        <div
+          id="studio-panel-workflow-studio"
+          role="tabpanel"
+          aria-labelledby="studio-tab-workflow-studio"
+          className="mt-6 flex flex-col gap-5"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-panel bg-surface-panel border border-border">
             <div>
               <span className="text-xs font-mono font-medium text-ink-muted block">
@@ -514,7 +674,7 @@ export function AllRounderStudioShowcase() {
 
           <div className="p-4 rounded-panel bg-surface-white border border-border space-y-2.5">
             <div className="flex items-center justify-between text-xs font-mono tabular-nums">
-              <span className="text-ink">Webhook → Agent → Firewall → Dispatch</span>
+              <span className="text-ink">Webhook / Agent / Firewall / Dispatch</span>
               <span className="text-ink-muted">
                 {isWorkflowRunning ? `Step ${workflowActiveStep} of 4` : 'Ready'}
               </span>
@@ -548,7 +708,7 @@ export function AllRounderStudioShowcase() {
                   key={node.id}
                   type="button"
                   onClick={() => setSelectedNodeId(node.id)}
-                  className={`text-left p-4 rounded-panel transition-colors min-h-[128px] flex flex-col justify-between border ${
+                  className={`text-left p-4 rounded-panel transition-colors min-h-[128px] min-w-0 flex flex-col justify-between border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45 ${
                     isSelected
                       ? 'bg-surface-white border-primary'
                       : isActiveInSimulation
@@ -558,7 +718,7 @@ export function AllRounderStudioShowcase() {
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[11px] font-mono text-ink-light tabular-nums">
+                      <span className="text-[11px] font-mono text-ink-muted tabular-nums">
                         0{index + 1}
                       </span>
                       <NodeIcon
@@ -580,9 +740,10 @@ export function AllRounderStudioShowcase() {
           </div>
 
           {(() => {
-            const activeNode = workflowNodes.find((n) => n.id === selectedNodeId) || workflowNodes[0];
+            const activeNode =
+              workflowNodes.find((n) => n.id === selectedNodeId) || workflowNodes[0];
             return (
-              <div className="p-4 sm:p-5 rounded-panel bg-surface-panel border border-border space-y-4">
+              <div className="p-4 sm:p-5 rounded-panel bg-surface-panel border border-border space-y-4 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <span className="text-xs font-mono text-ink-muted">Inspector</span>
@@ -593,7 +754,7 @@ export function AllRounderStudioShowcase() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-mono text-ink-muted block mb-1.5">
                       Validated payload schema
                     </span>
@@ -601,7 +762,7 @@ export function AllRounderStudioShowcase() {
                       {activeNode.schema}
                     </pre>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-xs font-mono text-ink-muted block mb-1.5">
                       Runtime governance policy
                     </span>
@@ -624,7 +785,12 @@ export function AllRounderStudioShowcase() {
           TAB 3: MULTI-AGENT WORKFORCE SWARMS
           ---------------------------------------------------- */}
       {activePillar === 'workforce-swarm' && (
-        <div className="mt-6 flex flex-col gap-5">
+        <div
+          id="studio-panel-workforce-swarm"
+          role="tabpanel"
+          aria-labelledby="studio-tab-workforce-swarm"
+          className="mt-6 flex flex-col gap-5"
+        >
           <div className="p-4 sm:p-5 rounded-panel bg-surface-panel border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5 mb-1">
@@ -655,21 +821,21 @@ export function AllRounderStudioShowcase() {
             {[
               {
                 name: 'Intelligence harvester',
-                desc: 'Tracks competitor changelogs and public docs',
+                desc: 'Tracks competitor changelogs and public docs via Perplexity',
                 progress: swarmProgress.researcher,
                 icon: Search,
                 barColor: 'bg-primary',
               },
               {
                 name: 'Quantitative analyst',
-                desc: 'Normalizes pricing tiers and contract limits',
+                desc: 'Normalizes pricing tiers and contract limits in Drive sheets',
                 progress: swarmProgress.analyst,
                 icon: Database,
                 barColor: 'bg-sage-deep',
               },
               {
                 name: 'Executive drafter',
-                desc: 'Compiles brief with source citations',
+                desc: 'Compiles brief in Notion with verified source citations',
                 progress: swarmProgress.drafter,
                 icon: FileText,
                 barColor: 'bg-ink',
@@ -677,7 +843,10 @@ export function AllRounderStudioShowcase() {
             ].map((worker) => {
               const WorkerIcon = worker.icon;
               return (
-                <div key={worker.name} className="p-4 rounded-panel bg-surface-white border border-border space-y-3">
+                <div
+                  key={worker.name}
+                  className="p-4 rounded-panel bg-surface-white border border-border space-y-3 min-w-0"
+                >
                   <div className="flex items-center justify-between">
                     <WorkerIcon className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
                     <span className="text-xs font-mono font-medium text-ink tabular-nums">
@@ -705,7 +874,7 @@ export function AllRounderStudioShowcase() {
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-sage-dark" strokeWidth={1.5} />
                   <span className="text-sm font-medium text-ink">
-                    Executive brief synthesized in 1.4s
+                    Executive brief synthesized across 3 workers
                   </span>
                 </div>
                 <span className="text-xs font-mono text-ink-muted tabular-nums">
@@ -730,11 +899,16 @@ export function AllRounderStudioShowcase() {
           TAB 4: HUMAN APPROVAL FIREWALL
           ---------------------------------------------------- */}
       {activePillar === 'approval-firewall' && (
-        <div className="mt-6">
-          <div className="p-5 sm:p-6 rounded-panel bg-surface-panel border border-border-strong space-y-5">
+        <div
+          id="studio-panel-approval-firewall"
+          role="tabpanel"
+          aria-labelledby="studio-tab-approval-firewall"
+          className="mt-6"
+        >
+          <div className="p-5 sm:p-6 rounded-panel bg-surface-panel border border-border-strong space-y-5 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-control bg-primary-light border border-primary/20 flex items-center justify-center text-primary">
+                <div className="w-9 h-9 rounded-control bg-primary-light border border-[#6A4C75]/25 flex items-center justify-center text-primary shrink-0">
                   <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />
                 </div>
                 <div>
@@ -760,19 +934,21 @@ export function AllRounderStudioShowcase() {
             </div>
 
             <div className="p-4 rounded-control bg-surface-white border border-border space-y-2 text-xs font-mono">
-              <div className="flex items-center justify-between py-1 border-b border-border">
+              <div className="flex items-center justify-between py-1 border-b border-border gap-2">
                 <span className="text-ink-muted">Recipient</span>
-                <span className="text-ink font-medium">sarah.chen@acmecorp.com</span>
+                <span className="text-ink font-medium truncate">sarah.chen@acmecorp.com</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-border">
-                <span className="text-ink-muted">Contract terms</span>
-                <span className="text-ink font-medium">Annual Enterprise, Net 30</span>
+              <div className="flex items-center justify-between py-1 border-b border-border gap-2">
+                <span className="text-ink-muted">Channel</span>
+                <span className="text-ink font-medium truncate">Gmail + Slack notification</span>
               </div>
-              <div className="flex items-center justify-between py-1 border-b border-border">
+              <div className="flex items-center justify-between py-1 border-b border-border gap-2">
                 <span className="text-ink-muted">Attachment</span>
-                <span className="text-primary-deep font-medium">Acme_Corp_SOW_Nov2026.pdf (142 KB)</span>
+                <span className="text-primary-deep font-medium truncate">
+                  Google Drive: Acme_Corp_SOW.pdf (142 KB)
+                </span>
               </div>
-              <div className="flex items-center justify-between py-1">
+              <div className="flex items-center justify-between py-1 gap-2">
                 <span className="text-ink-muted">Checkpoint ID</span>
                 <span className="text-sage-dark font-medium">#TX-89211</span>
               </div>
@@ -802,14 +978,18 @@ export function AllRounderStudioShowcase() {
 
             {isPromptingRejection && approvalDecision === 'pending' && (
               <div className="p-4 rounded-control bg-surface-white border border-border space-y-3">
-                <label className="block text-xs font-medium text-ink">
+                <label
+                  htmlFor="studio-revision-input"
+                  className="block text-xs font-medium text-ink"
+                >
                   Revision instruction for agent
                 </label>
                 <input
+                  id="studio-revision-input"
                   type="text"
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  className="w-full p-2.5 rounded-control text-xs sm:text-sm bg-surface-inset border border-border text-ink focus:outline-none focus:border-primary"
+                  className="w-full p-2.5 rounded-control text-base sm:text-sm bg-surface-inset border border-border text-ink focus:outline-none focus:border-primary"
                 />
                 <div className="flex items-center justify-end gap-2">
                   <Button
@@ -817,6 +997,7 @@ export function AllRounderStudioShowcase() {
                     onClick={() => setIsPromptingRejection(false)}
                     variant="ghost"
                     size="sm"
+                    className="min-h-[44px]"
                   >
                     Cancel
                   </Button>
@@ -827,6 +1008,7 @@ export function AllRounderStudioShowcase() {
                     }}
                     variant="danger"
                     size="sm"
+                    className="min-h-[44px]"
                   >
                     Block action
                   </Button>
@@ -839,9 +1021,11 @@ export function AllRounderStudioShowcase() {
                 <div className="flex items-center gap-3">
                   <Check className="w-4 h-4 text-sage-dark shrink-0" strokeWidth={1.5} />
                   <div>
-                    <div className="text-sm font-medium text-sage-dark">Action approved and dispatched</div>
+                    <div className="text-sm font-medium text-sage-dark">
+                      Action approved and dispatched
+                    </div>
                     <div className="text-xs text-ink">
-                      Committed via SendGrid API under audit log #TX-89211
+                      Committed via Gmail API under audit log #TX-89211
                     </div>
                   </div>
                 </div>
@@ -849,7 +1033,7 @@ export function AllRounderStudioShowcase() {
                   onClick={() => setApprovalDecision('pending')}
                   size="sm"
                   variant="outline"
-                  className="min-h-[40px] shrink-0"
+                  className="min-h-[44px] shrink-0"
                 >
                   <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
                   <span>Reset</span>
@@ -858,11 +1042,13 @@ export function AllRounderStudioShowcase() {
             )}
 
             {approvalDecision === 'rejected' && (
-              <div className="p-4 rounded-control bg-primary-light border border-primary/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-control bg-primary-light border border-[#6A4C75]/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <X className="w-4 h-4 text-primary-deep shrink-0" strokeWidth={1.5} />
                   <div>
-                    <div className="text-sm font-medium text-primary-deep">Action blocked at firewall</div>
+                    <div className="text-sm font-medium text-primary-deep">
+                      Action blocked at firewall
+                    </div>
                     <div className="text-xs text-ink">
                       Returned with note: &ldquo;{rejectionReason}&rdquo;
                     </div>
@@ -872,7 +1058,7 @@ export function AllRounderStudioShowcase() {
                   onClick={() => setApprovalDecision('pending')}
                   size="sm"
                   variant="outline"
-                  className="min-h-[40px] shrink-0"
+                  className="min-h-[44px] shrink-0"
                 >
                   <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
                   <span>Reset</span>
@@ -888,7 +1074,7 @@ export function AllRounderStudioShowcase() {
         <span>Every external mutation passes through inspectable server boundaries</span>
         <Link
           href="/dashboard"
-          className="text-primary-deep font-medium hover:underline flex items-center gap-1 min-h-[36px]"
+          className="text-primary-deep font-medium hover:underline flex items-center gap-1 min-h-[44px]"
         >
           <span>Open full workspace</span>
           <ArrowRight className="w-4 h-4" strokeWidth={1.5} />

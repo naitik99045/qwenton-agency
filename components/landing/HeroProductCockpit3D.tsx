@@ -2,181 +2,43 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { ShieldCheck, Check, RotateCcw, Terminal, ArrowRight, Eye, Layers } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import {
+  ShieldCheck,
+  Check,
+  RotateCcw,
+  Terminal,
+  XCircle,
+  Clock,
+  ShieldAlert,
+  Lock,
+} from 'lucide-react';
+import {
+  COCKPIT_SCENARIOS,
+  type CockpitScenarioId,
+  type CameraPreset,
+  type StageDetail,
+  type ScenarioSpec,
+} from './cockpit-data';
+import { HeroStageStaticFallback } from './HeroStageStaticFallback';
 
-export type CockpitScenarioId = 'refund' | 'proposal' | 'migration';
-export type CameraPreset = 'isometric' | 'overview' | 'gate';
-
-export interface ScenarioSpec {
-  id: CockpitScenarioId;
-  label: string;
-  breadcrumb: string;
-  stages: {
-    id: number;
-    code: string;
-    name: string;
-    shortLabel: string;
-    system: string;
-    latency: string;
-    payload: string;
-  }[];
-  approvalSummary: string;
-  auditRecord: string;
-}
-
-export const COCKPIT_SCENARIOS: Record<CockpitScenarioId, ScenarioSpec> = {
-  proposal: {
-    id: 'proposal',
-    label: 'Gate $24k proposal',
-    breadcrumb: 'qwenton / production-ops / enterprise-sow',
-    approvalSummary: 'Proposal dispatched to Salesforce OPP-90214 under audit digest sha256:7f83b.',
-    auditRecord: 'sha256:7f83b',
-    stages: [
-      {
-        id: 0,
-        code: '01',
-        name: 'Inbound trigger',
-        shortLabel: 'Typeform webhook',
-        system: 'Typeform webhook',
-        latency: '42 ms',
-        payload: '{ account: "Acme Corp", contact: "s.chen@acme.com", seats: 45 }',
-      },
-      {
-        id: 1,
-        code: '02',
-        name: 'Enrichment agent',
-        shortLabel: 'CRM + ARR lookup',
-        system: 'Knowledge + CRM lookup',
-        latency: '890 ms',
-        payload: '{ fitScore: 91, arrEstimate: "$18M", owner: "Enterprise East" }',
-      },
-      {
-        id: 2,
-        code: '03',
-        name: 'Approval firewall',
-        shortLabel: 'SOW held ($24k)',
-        system: 'Server-enforced gate',
-        latency: 'Held',
-        payload: '{ mutation: "DISPATCH_PROPOSAL", value: "$24,000/yr", digest: "sha256:7f83b" }',
-      },
-      {
-        id: 3,
-        code: '04',
-        name: 'External dispatch',
-        shortLabel: 'CRM + SendGrid',
-        system: 'SendGrid + Salesforce',
-        latency: '140 ms',
-        payload: '{ opportunityId: "OPP-90214", status: "COMMITTED_WITH_AUDIT" }',
-      },
-    ],
-  },
-  refund: {
-    id: 'refund',
-    label: 'Hold $49 refund',
-    breadcrumb: 'qwenton / billing-ops / refund-triage',
-    approvalSummary: 'Credit memo ($49.00) committed on Stripe and posted to Zendesk ticket #8921.',
-    auditRecord: 'sha256:4c12a',
-    stages: [
-      {
-        id: 0,
-        code: '01',
-        name: 'Inbound trigger',
-        shortLabel: 'Zendesk #8921',
-        system: 'Zendesk webhook',
-        latency: '38 ms',
-        payload: '{ ticketId: "8921", orderId: "ORD-4492", customer: "alex@northstar.io" }',
-      },
-      {
-        id: 1,
-        code: '02',
-        name: 'Triage agent',
-        shortLabel: 'Policy check 96%',
-        system: 'Knowledge Hub RAG',
-        latency: '610 ms',
-        payload: '{ matchedSection: "Refund Policy 4.2", similarity: 0.96, stagedAmount: "$49.00" }',
-      },
-      {
-        id: 2,
-        code: '03',
-        name: 'Approval firewall',
-        shortLabel: 'Credit > $20 gate',
-        system: 'Financial gate',
-        latency: 'Held',
-        payload: '{ mutation: "STRIPE_CREDIT", amountUsd: 49.00, policyRule: "REQUIRE_OVER_20" }',
-      },
-      {
-        id: 3,
-        code: '04',
-        name: 'External dispatch',
-        shortLabel: 'Stripe + Zendesk',
-        system: 'Stripe + Zendesk API',
-        latency: '185 ms',
-        payload: '{ creditMemoId: "CN-99201", ticketStatus: "RESOLVED_WITH_SIGN_OFF" }',
-      },
-    ],
-  },
-  migration: {
-    id: 'migration',
-    label: 'Pause SQL migration',
-    breadcrumb: 'qwenton / data-ops / warehouse-sync',
-    approvalSummary: 'Batch warehouse upsert committed to Snowflake with DBA audit checksum sha256:9e04d.',
-    auditRecord: 'sha256:9e04d',
-    stages: [
-      {
-        id: 0,
-        code: '01',
-        name: 'Inbound trigger',
-        shortLabel: 'Postgres CDC',
-        system: 'PostgreSQL stream',
-        latency: '19 ms',
-        payload: '{ table: "customer_billing", rowsChanged: 1420, source: "rds-prod-01" }',
-      },
-      {
-        id: 1,
-        code: '02',
-        name: 'Transform node',
-        shortLabel: 'Zod + TypeScript',
-        system: 'TypeScript sandbox',
-        latency: '240 ms',
-        payload: '{ normalizedRows: 1420, nullChecks: "PASSED", currencyStandard: "USD" }',
-      },
-      {
-        id: 2,
-        code: '03',
-        name: 'Approval firewall',
-        shortLabel: 'Batch > 1k rows',
-        system: 'DBA write barrier',
-        latency: 'Held',
-        payload: '{ mutation: "SNOWFLAKE_UPSERT", rowCount: 1420, requiresDBA: true }',
-      },
-      {
-        id: 3,
-        code: '04',
-        name: 'External dispatch',
-        shortLabel: 'Snowflake warehouse',
-        system: 'Snowflake REST SQL',
-        latency: '310 ms',
-        payload: '{ jobId: "SF-44108", integrityChecksum: "sha256:9e04d", lostRows: 0 }',
-      },
-    ],
-  },
+export {
+  COCKPIT_SCENARIOS,
+  HeroStageStaticFallback,
+  type CockpitScenarioId,
+  type CameraPreset,
+  type StageDetail,
+  type ScenarioSpec,
 };
 
-// Strict 3-Color Architectural Palette: Alabaster Vellum + Deep Botanical Pine + Muted Mulberry Plum
 const SCENE_COLORS = {
-  stageBg: 0x16382c,        // Deep Botanical Pine stage mat (Zero black!)
-  gridLine: 0x224e3e,       // Precision drafting grid hairline
-  gridCenter: 0x2e6350,     // Primary axis division
-  pedestalBase: 0x1d4536,   // Tiered pedestal foundation
-  slabBody: 0xfcfdfa,       // Alabaster Vellum modular slab body
-  slabGateBody: 0xf2edf5,   // Soft Mulberry Plum tint for Firewall Gate slab
-  slabDoneBody: 0xe6f1ec,   // Verified Jade Pine soft tint
-  inkPine: 0x1a4738,        // Deep Pine ink
-  plumAccent: 0x6a4c75,     // Muted Mulberry Plum primary
-  plumGlow: 0x9d7aa8,       // Luminous Mulberry Plum trace & pulse ring
-  jadeVerified: 0x2a7258,   // Verified Jade Pine
-  wireframeEdge: 0x3e6356,  // Subtle structural edge
+  stageBg: 0x16382c,
+  gridLine: 0x224e3e,
+  gridCenter: 0x2e6350,
+  pedestalBase: 0x1d4536,
+  inkPine: 0x1a4738,
+  plumAccent: 0x6a4c75,
+  plumGlow: 0x9d7aa8,
+  jadeVerified: 0x2a7258,
 } as const;
 
 function drawSlabTexture(
@@ -186,7 +48,8 @@ function drawSlabTexture(
   statusText: string,
   accentHex: string,
   isSelected: boolean,
-  isApprovedDone: boolean
+  isApprovedDone: boolean,
+  isRejected: boolean
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -194,20 +57,22 @@ function drawSlabTexture(
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Vellum surface background
-    ctx.fillStyle = isApprovedDone ? '#E6F1EC' : isSelected ? '#FCFDFA' : '#F4F6F4';
+    ctx.fillStyle = isApprovedDone
+      ? '#E6F1EC'
+      : isRejected
+      ? '#F2EDF5'
+      : isSelected
+      ? '#FCFDFA'
+      : '#F4F6F4';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Top structural accent band (Mulberry Plum or Jade Pine)
-    ctx.fillStyle = accentHex;
+    ctx.fillStyle = isRejected ? '#53395C' : accentHex;
     ctx.fillRect(0, 0, canvas.width, 28);
 
-    // Inner architectural hairline frame
-    ctx.strokeStyle = isSelected ? '#6A4C75' : 'rgba(26, 71, 56, 0.18)';
-    ctx.lineWidth = isSelected ? 8 : 3;
+    ctx.strokeStyle = isSelected ? '#6A4C75' : 'rgba(26, 71, 56, 0.2)';
+    ctx.lineWidth = isSelected ? 10 : 3;
     ctx.strokeRect(6, 28, canvas.width - 12, canvas.height - 34);
 
-    // Step code badge box
     ctx.fillStyle = '#E9EEEB';
     ctx.beginPath();
     ctx.roundRect(40, 68, 92, 46, 10);
@@ -218,50 +83,54 @@ function drawSlabTexture(
     ctx.textBaseline = 'middle';
     ctx.fillText(code, 66, 91);
 
-    // Active status pill top right
-    ctx.fillStyle = isApprovedDone ? '#E6F1EC' : accentHex === '#6A4C75' ? '#F2EDF5' : '#E9EEEB';
+    ctx.fillStyle = isApprovedDone
+      ? '#E6F1EC'
+      : isRejected
+      ? '#F2EDF5'
+      : accentHex === '#6A4C75'
+      ? '#F2EDF5'
+      : '#E9EEEB';
     ctx.beginPath();
-    ctx.roundRect(240, 68, 232, 46, 10);
+    ctx.roundRect(236, 68, 236, 46, 10);
     ctx.fill();
 
-    ctx.fillStyle = isApprovedDone ? '#1A4738' : accentHex === '#6A4C75' ? '#53395C' : '#3E6356';
+    ctx.fillStyle = isApprovedDone
+      ? '#1A4738'
+      : isRejected
+      ? '#53395C'
+      : accentHex === '#6A4C75'
+      ? '#53395C'
+      : '#3E6356';
     ctx.font = '500 20px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(statusText, 452, 91);
     ctx.textAlign = 'left';
 
-    // Card Title
     ctx.fillStyle = '#1A4738';
-    ctx.font = '600 36px sans-serif';
-    ctx.fillText(title, 40, 205);
+    ctx.font = '600 34px sans-serif';
+    ctx.fillText(title, 40, 195);
 
-    // Subtitle
     ctx.fillStyle = '#3E6356';
-    ctx.font = '400 26px monospace';
-    ctx.fillText(subtitle, 40, 268);
+    ctx.font = '400 24px monospace';
+    ctx.fillText(subtitle, 40, 255);
 
-    // Divider line
-    ctx.fillStyle = 'rgba(26, 71, 56, 0.12)';
-    ctx.fillRect(40, 335, canvas.width - 80, 2);
+    ctx.fillStyle = 'rgba(26, 71, 56, 0.14)';
+    ctx.fillRect(40, 315, canvas.width - 80, 2);
 
-    // Simulated data contract lines on slab face
-    ctx.fillStyle = '#597B6E';
+    ctx.fillStyle = '#3E6356';
     ctx.font = '400 22px monospace';
-    ctx.fillText('schema: validated', 40, 396);
+    ctx.fillText('schema: validated', 40, 375);
+    ctx.fillText('audit: signed', 40, 420);
+    ctx.fillText('boundary: server-enforced', 40, 465);
 
-    ctx.fillStyle = accentHex;
-    ctx.beginPath();
-    ctx.roundRect(40, 448, 180, 16, 8);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(26, 71, 56, 0.15)';
-    ctx.beginPath();
-    ctx.roundRect(40, 484, 340, 12, 6);
-    ctx.fill();
+    ctx.fillStyle = '#E9EEEB';
+    ctx.fillRect(40, 520, canvas.width - 80, 40);
+    ctx.fillStyle = '#1A4738';
+    ctx.font = '500 20px monospace';
+    ctx.fillText('qwenton.runtime v2.4', 55, 546);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   texture.needsUpdate = true;
   return texture;
@@ -272,744 +141,834 @@ interface HeroProductCockpit3DProps {
   onScenarioChange?: (id: CockpitScenarioId) => void;
 }
 
+const SCENARIO_ORDER: CockpitScenarioId[] = ['proposal', 'refund', 'migration'];
+
 export function HeroProductCockpit3D({
   scenarioId = 'proposal',
   onScenarioChange,
 }: HeroProductCockpit3DProps) {
-  const mountRef = useRef<HTMLDivElement>(null);
-  const [selectedStage, setSelectedStage] = useState<number>(2);
-  const [firewallApproved, setFirewallApproved] = useState<boolean>(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasHostRef = useRef<HTMLDivElement>(null);
+  const scenarioTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const [activeScenarioId, setActiveScenarioId] = useState<CockpitScenarioId>(scenarioId);
+  const [selectedStageId, setSelectedStageId] = useState<number>(3);
+  const [approvalStatus, setApprovalStatus] = useState<'pending' | 'approved' | 'rejected'>(
+    'pending'
+  );
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>('isometric');
-  const [webglReady, setWebglReady] = useState<boolean>(true);
+  const [isWebGlSupported, setIsWebGlSupported] = useState<boolean>(true);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 
-  const scenario = COCKPIT_SCENARIOS[scenarioId] || COCKPIT_SCENARIOS.proposal;
+  // Refs synced for animation loop and texture updates without recreating WebGL context
+  const approvalStatusRef = useRef(approvalStatus);
+  const selectedStageIdRef = useRef(selectedStageId);
+  const activeScenarioIdRef = useRef(activeScenarioId);
 
-  const selectedStageRef = useRef<number>(selectedStage);
-  const approvedRef = useRef<boolean>(firewallApproved);
-  const scenarioRef = useRef<ScenarioSpec>(scenario);
-  const cameraPresetRef = useRef<CameraPreset>(cameraPreset);
-  selectedStageRef.current = selectedStage;
-  approvedRef.current = firewallApproved;
-  scenarioRef.current = scenario;
-  cameraPresetRef.current = cameraPreset;
-
-  const refreshTexturesRef = useRef<(() => void) | null>(null);
-  const restartCycleRef = useRef<(() => void) | null>(null);
+  approvalStatusRef.current = approvalStatus;
+  selectedStageIdRef.current = selectedStageId;
+  activeScenarioIdRef.current = activeScenarioId;
 
   useEffect(() => {
-    setFirewallApproved(false);
-    setSelectedStage(2);
-    restartCycleRef.current?.();
-    refreshTexturesRef.current?.();
+    setActiveScenarioId(scenarioId);
+    setApprovalStatus('pending');
+    setSelectedStageId(3);
   }, [scenarioId]);
 
   useEffect(() => {
-    refreshTexturesRef.current?.();
-  }, [selectedStage, firewallApproved]);
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
-  useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
+  const scenario = COCKPIT_SCENARIOS[activeScenarioId] || COCKPIT_SCENARIOS.proposal;
 
-    let glTest: WebGLRenderingContext | WebGL2RenderingContext | null = null;
-    try {
-      const testCanvas = document.createElement('canvas');
-      glTest =
-        (testCanvas.getContext('webgl2') as WebGL2RenderingContext | null) ||
-        (testCanvas.getContext('webgl') as WebGLRenderingContext | null) ||
-        (testCanvas.getContext('experimental-webgl') as WebGLRenderingContext | null);
-    } catch {
-      glTest = null;
+  const displayedPayload = {
+    action: scenario.interceptPayload.action,
+    amount: scenario.interceptPayload.amount,
+    status:
+      approvalStatus === 'approved'
+        ? 'APPROVED_AND_EXECUTED'
+        : approvalStatus === 'rejected'
+        ? 'REJECTED_BY_HUMAN'
+        : scenario.interceptPayload.status,
+  };
+
+  const handleSelectScenario = (id: CockpitScenarioId) => {
+    setActiveScenarioId(id);
+    setApprovalStatus('pending');
+    setSelectedStageId(3);
+    onScenarioChange?.(id);
+  };
+
+  const handleScenarioTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number
+  ) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % SCENARIO_ORDER.length;
+    else if (e.key === 'ArrowLeft')
+      nextIdx = (idx - 1 + SCENARIO_ORDER.length) % SCENARIO_ORDER.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = SCENARIO_ORDER.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      handleSelectScenario(SCENARIO_ORDER[nextIdx]);
+      scenarioTabRefs.current[nextIdx]?.focus();
     }
+  };
 
-    if (!glTest) {
-      setWebglReady(false);
+  const handleApprove = () => {
+    setApprovalStatus('approved');
+    setSelectedStageId(5);
+  };
+
+  const handleReject = () => {
+    setApprovalStatus('rejected');
+    setSelectedStageId(3);
+  };
+
+  const handleReset = () => {
+    setApprovalStatus('pending');
+    setSelectedStageId(3);
+  };
+
+  // Persistent Three.js object refs
+  const gateArmMeshRef = useRef<THREE.Mesh | null>(null);
+  const packetMeshRef = useRef<THREE.Mesh | null>(null);
+  const slabMaterialsRef = useRef<THREE.MeshStandardMaterial[]>([]);
+  const targetCamPosRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 3.8, 8.2));
+  const targetCamLookRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0.35, 0));
+
+  // Mount WebGL scene once (skipped immediately under prefers-reduced-motion)
+  useEffect(() => {
+    if (
+      reducedMotion ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
       return;
     }
 
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const host = canvasHostRef.current;
+    if (!host) return;
 
-    const width = container.clientWidth || 640;
-    const height = container.clientHeight || 380;
+    let animId = 0;
+    let isPaused = false;
+    let isDisposed = false;
 
-    const frustumSize = 5.4;
-    const aspect = width / height;
-    const camera = new THREE.OrthographicCamera(
-      (-frustumSize * aspect) / 2,
-      (frustumSize * aspect) / 2,
-      frustumSize / 2,
-      -frustumSize / 2,
-      0.1,
-      60
-    );
+    const disposableGeometries: THREE.BufferGeometry[] = [];
+    const disposableMaterials: THREE.Material[] = [];
 
-    // Initial Isometric perspective
-    camera.position.set(5.4, 5.1, 7.0);
-    camera.lookAt(0, -0.05, 0);
+    let renderer: THREE.WebGLRenderer | null = null;
+    let camera: THREE.PerspectiveCamera | null = null;
+    let grid: THREE.GridHelper | null = null;
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(SCENE_COLORS.stageBg);
-
-    let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({
+      const activeScene = new THREE.Scene();
+      activeScene.background = new THREE.Color(SCENE_COLORS.stageBg);
+
+      const width = host.clientWidth || 640;
+      const height = host.clientHeight || 380;
+
+      const activeCamera = new THREE.PerspectiveCamera(40, width / height, 0.1, 50);
+      camera = activeCamera;
+      activeCamera.position.copy(targetCamPosRef.current);
+      activeCamera.lookAt(targetCamLookRef.current);
+
+      const activeRenderer = new THREE.WebGLRenderer({
         antialias: true,
         powerPreference: 'high-performance',
       });
-    } catch {
-      setWebglReady(false);
-      return;
-    }
+      renderer = activeRenderer;
+      activeRenderer.setSize(width, height);
+      activeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      activeRenderer.shadowMap.enabled = true;
+      activeRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+      host.innerHTML = '';
+      host.appendChild(activeRenderer.domElement);
 
-    // High-contrast drafting stage illumination
-    const ambient = new THREE.AmbientLight(0xfffefb, 1.25);
-    scene.add(ambient);
+      const onContextLost = (event: Event) => {
+        event.preventDefault();
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = 0;
+        }
+        setIsWebGlSupported(false);
+      };
+      activeRenderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
 
-    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.8);
-    keyLight.position.set(5, 9, 6);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.camera.near = 1;
-    keyLight.shadow.camera.far = 30;
-    keyLight.shadow.bias = -0.0004;
-    scene.add(keyLight);
+      const ambientLight = new THREE.AmbientLight(0xfffdfa, 1.4);
+      activeScene.add(ambientLight);
 
-    const rimLight = new THREE.DirectionalLight(SCENE_COLORS.plumGlow, 0.65);
-    rimLight.position.set(-5, 4, -4);
-    scene.add(rimLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.75);
+      dirLight.position.set(5, 9, 6);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.bias = -0.0005;
+      activeScene.add(dirLight);
 
-    const stageGroup = new THREE.Group();
-    scene.add(stageGroup);
+      const fillLight = new THREE.DirectionalLight(0x9d7aa8, 0.55);
+      fillLight.position.set(-6, 4, -4);
+      activeScene.add(fillLight);
 
-    // Botanical Pine cutting mat floor
-    const floorGeom = new THREE.PlaneGeometry(20, 14);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: SCENE_COLORS.stageBg,
-      roughness: 0.94,
-      metalness: 0.04,
-    });
-    const floor = new THREE.Mesh(floorGeom, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.44;
-    floor.receiveShadow = true;
-    stageGroup.add(floor);
-
-    const gridHelper = new THREE.GridHelper(16, 20, SCENE_COLORS.gridCenter, SCENE_COLORS.gridLine);
-    gridHelper.position.y = -0.43;
-    stageGroup.add(gridHelper);
-
-    const geometriesToDispose: THREE.BufferGeometry[] = [floorGeom];
-    const materialsToDispose: THREE.Material[] = [floorMat];
-    const activeTextures: THREE.CanvasTexture[] = [];
-
-    const slabPositions = [
-      new THREE.Vector3(-2.55, 0, -0.32),
-      new THREE.Vector3(-0.85, 0.14, 0.14),
-      new THREE.Vector3(0.85, 0.28, -0.14),
-      new THREE.Vector3(2.55, 0.18, 0.32),
-    ];
-
-    const slabMeshes: THREE.Mesh[] = [];
-    const topPlates: THREE.Mesh[] = [];
-    const baseMaterials: THREE.MeshStandardMaterial[] = [];
-
-    const slabGeom = new THREE.BoxGeometry(1.24, 0.22, 1.44);
-    const topPlateGeom = new THREE.PlaneGeometry(1.2, 1.4);
-    const pedestalGeom = new THREE.BoxGeometry(1.36, 0.08, 1.56);
-    const edgeGeom = new THREE.EdgesGeometry(slabGeom);
-    const edgeMat = new THREE.LineBasicMaterial({
-      color: SCENE_COLORS.wireframeEdge,
-      transparent: true,
-      opacity: 0.35,
-    });
-
-    geometriesToDispose.push(slabGeom, topPlateGeom, pedestalGeom, edgeGeom);
-    materialsToDispose.push(edgeMat);
-
-    slabPositions.forEach((pos, idx) => {
-      // Tiered architectural pedestal base
-      const pedMat = new THREE.MeshStandardMaterial({
-        color: SCENE_COLORS.pedestalBase,
-        roughness: 0.85,
-        metalness: 0.05,
-      });
-      materialsToDispose.push(pedMat);
-      const pedestal = new THREE.Mesh(pedestalGeom, pedMat);
-      pedestal.position.set(pos.x, pos.y - 0.15, pos.z);
-      pedestal.receiveShadow = true;
-      stageGroup.add(pedestal);
-
-      const mat = new THREE.MeshStandardMaterial({
-        color: idx === 2 ? SCENE_COLORS.slabGateBody : SCENE_COLORS.slabBody,
-        roughness: 0.70,
-        metalness: 0.04,
-      });
-      baseMaterials.push(mat);
-      materialsToDispose.push(mat);
-
-      const slab = new THREE.Mesh(slabGeom, mat);
-      slab.position.copy(pos);
-      slab.castShadow = true;
-      slab.receiveShadow = true;
-      slab.userData = { stageIndex: idx, baseY: pos.y };
-      stageGroup.add(slab);
-      slabMeshes.push(slab);
-
-      const wireframe = new THREE.LineSegments(edgeGeom, edgeMat);
-      slab.add(wireframe);
-
-      const topMat = new THREE.MeshStandardMaterial({
-        roughness: 0.52,
+      const matGeo = new THREE.PlaneGeometry(12, 7.5);
+      disposableGeometries.push(matGeo);
+      const matMat = new THREE.MeshStandardMaterial({
+        color: SCENE_COLORS.stageBg,
+        roughness: 0.88,
         metalness: 0.02,
       });
-      materialsToDispose.push(topMat);
+      disposableMaterials.push(matMat);
+      const matMesh = new THREE.Mesh(matGeo, matMat);
+      matMesh.rotation.x = -Math.PI / 2;
+      matMesh.position.y = -0.25;
+      matMesh.receiveShadow = true;
+      activeScene.add(matMesh);
 
-      const topPlate = new THREE.Mesh(topPlateGeom, topMat);
-      topPlate.rotation.x = -Math.PI / 2;
-      topPlate.position.y = 0.112;
-      topPlate.userData = { stageIndex: idx };
-      slab.add(topPlate);
-      topPlates.push(topPlate);
-    });
+      grid = new THREE.GridHelper(10, 20, SCENE_COLORS.gridCenter, SCENE_COLORS.gridLine);
+      grid.position.y = -0.24;
+      activeScene.add(grid);
 
-    const rebuildSlabTextures = () => {
-      const sc = scenarioRef.current;
-      const sel = selectedStageRef.current;
-      const app = approvedRef.current;
+      const slabPositions: [number, number, number][] = [
+        [-3.6, 0.1, 0.8],
+        [-2.2, 0.1, -0.6],
+        [-0.7, 0.1, 0.6],
+        [0.8, 0.1, -0.4],
+        [2.3, 0.1, 0.7],
+        [3.7, 0.1, -0.5],
+      ];
 
-      while (activeTextures.length > 0) {
-        activeTextures.pop()?.dispose();
-      }
+      const slabGeo = new THREE.BoxGeometry(1.05, 0.22, 1.05);
+      disposableGeometries.push(slabGeo);
 
-      sc.stages.forEach((st, idx) => {
-        const isSel = idx === sel;
-        const isDone = idx === 3 && app;
-        const statusLabel =
-          idx === 2
-            ? app
-              ? 'Approved'
-              : 'Gated'
-            : idx === 3
-            ? app
-              ? 'Dispatched'
-              : 'Waiting'
-            : 'Validated';
+      const pedestalGeo = new THREE.BoxGeometry(1.2, 0.14, 1.2);
+      disposableGeometries.push(pedestalGeo);
+      const pedestalMat = new THREE.MeshStandardMaterial({
+        color: SCENE_COLORS.pedestalBase,
+        roughness: 0.85,
+      });
+      disposableMaterials.push(pedestalMat);
 
-        const accent =
-          isDone
-            ? '#2A7258'
-            : idx === 2
-            ? '#6A4C75'
-            : isSel
-            ? '#6A4C75'
-            : '#1A4738';
+      const slabMeshes: THREE.Mesh[] = [];
+      const slabMaterials: THREE.MeshStandardMaterial[] = [];
+      const initialScenario =
+        COCKPIT_SCENARIOS[activeScenarioIdRef.current] || COCKPIT_SCENARIOS.proposal;
 
+      initialScenario.stages.forEach((st, idx) => {
+        const pos = slabPositions[idx] || [0, 0, 0];
+
+        const ped = new THREE.Mesh(pedestalGeo, pedestalMat);
+        ped.position.set(pos[0], -0.16, pos[2]);
+        ped.receiveShadow = true;
+        activeScene.add(ped);
+
+        const isGateSlab = idx === 3 || idx === 4;
+        const accentHex = isGateSlab ? '#6A4C75' : idx === 5 ? '#2A7258' : '#3E6356';
         const tex = drawSlabTexture(
           st.code,
-          st.name.split(' ')[0],
           st.shortLabel,
-          statusLabel,
-          accent,
-          isSel,
-          isDone
+          st.system,
+          st.latency,
+          accentHex,
+          idx === selectedStageIdRef.current,
+          false,
+          false
         );
-        activeTextures.push(tex);
 
-        const topMat = topPlates[idx].material as THREE.MeshStandardMaterial;
-        topMat.map = tex;
-        topMat.needsUpdate = true;
+        const slabMat = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.74,
+          metalness: 0.02,
+        });
+        disposableMaterials.push(slabMat);
+        slabMaterials.push(slabMat);
+
+        const slab = new THREE.Mesh(slabGeo, slabMat);
+        slab.position.set(pos[0], pos[1], pos[2]);
+        slab.castShadow = true;
+        slab.receiveShadow = true;
+        slab.userData = { stageId: idx };
+        activeScene.add(slab);
+        slabMeshes.push(slab);
       });
-    };
+      slabMaterialsRef.current = slabMaterials;
 
-    refreshTexturesRef.current = rebuildSlabTextures;
-    rebuildSlabTextures();
+      const curvePoints = slabPositions.map((p) => new THREE.Vector3(p[0], 0.18, p[2]));
+      const spline = new THREE.CatmullRomCurve3(curvePoints);
 
-    // Physical Firewall Barrier Gate on Slab 03 (Muted Mulberry Plum)
-    const gatePostGeom = new THREE.BoxGeometry(0.09, 0.58, 0.09);
-    const gateArmGeom = new THREE.BoxGeometry(0.12, 0.10, 1.28);
-    const gatePulseRingGeom = new THREE.RingGeometry(0.25, 0.32, 24);
-    const gateMat = new THREE.MeshStandardMaterial({
-      color: SCENE_COLORS.plumAccent,
-      roughness: 0.38,
-      metalness: 0.12,
-      emissive: new THREE.Color(SCENE_COLORS.plumAccent),
-      emissiveIntensity: 0.20,
-    });
-    const pulseRingMat = new THREE.MeshBasicMaterial({
-      color: SCENE_COLORS.plumGlow,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.65,
-    });
-    geometriesToDispose.push(gatePostGeom, gateArmGeom, gatePulseRingGeom);
-    materialsToDispose.push(gateMat, pulseRingMat);
+      const tubeGeo = new THREE.TubeGeometry(spline, 64, 0.032, 8, false);
+      disposableGeometries.push(tubeGeo);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: SCENE_COLORS.plumGlow,
+        roughness: 0.45,
+        metalness: 0.1,
+      });
+      disposableMaterials.push(tubeMat);
+      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      activeScene.add(tubeMesh);
 
-    const gatePivot = new THREE.Group();
-    gatePivot.position.set(slabPositions[2].x - 0.56, slabPositions[2].y + 0.14, slabPositions[2].z - 0.64);
-    stageGroup.add(gatePivot);
+      const gateGroup = new THREE.Group();
+      gateGroup.position.set(slabPositions[3][0], 0.28, slabPositions[3][2]);
 
-    const gatePost = new THREE.Mesh(gatePostGeom, gateMat);
-    gatePost.position.set(0, 0.25, 0);
-    gatePost.castShadow = true;
-    gatePivot.add(gatePost);
+      const armGeo = new THREE.BoxGeometry(0.85, 0.08, 0.08);
+      disposableGeometries.push(armGeo);
+      const armMat = new THREE.MeshStandardMaterial({
+        color: SCENE_COLORS.plumAccent,
+        roughness: 0.35,
+        metalness: 0.25,
+      });
+      disposableMaterials.push(armMat);
+      const armMesh = new THREE.Mesh(armGeo, armMat);
+      armMesh.position.set(0.2, 0.05, 0);
+      gateGroup.add(armMesh);
+      gateArmMeshRef.current = armMesh;
 
-    const gateArmGroup = new THREE.Group();
-    gateArmGroup.position.set(0, 0.46, 0);
-    gatePivot.add(gateArmGroup);
+      const pivotGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+      disposableGeometries.push(pivotGeo);
+      const pivotMat = new THREE.MeshStandardMaterial({
+        color: SCENE_COLORS.plumGlow,
+        roughness: 0.3,
+      });
+      disposableMaterials.push(pivotMat);
+      const pivotMesh = new THREE.Mesh(pivotGeo, pivotMat);
+      gateGroup.add(pivotMesh);
+      activeScene.add(gateGroup);
 
-    const gateArm = new THREE.Mesh(gateArmGeom, gateMat);
-    gateArm.position.set(0, 0, 0.64);
-    gateArm.castShadow = true;
-    gateArmGroup.add(gateArm);
+      const packetGeo = new THREE.BoxGeometry(0.13, 0.13, 0.13);
+      disposableGeometries.push(packetGeo);
+      const packetMat = new THREE.MeshStandardMaterial({
+        color: SCENE_COLORS.plumGlow,
+        roughness: 0.3,
+      });
+      disposableMaterials.push(packetMat);
+      const packetMesh = new THREE.Mesh(packetGeo, packetMat);
+      packetMeshRef.current = packetMesh;
+      activeScene.add(packetMesh);
 
-    // Luminous Approval Pulse Ring mounted flush on Slab 03 surface
-    const pulseRingMesh = new THREE.Mesh(gatePulseRingGeom, pulseRingMat);
-    pulseRingMesh.rotation.x = -Math.PI / 2;
-    pulseRingMesh.position.set(slabPositions[2].x, slabPositions[2].y + 0.115, slabPositions[2].z);
-    stageGroup.add(pulseRingMesh);
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
 
-    // Pipeline data spline & Mulberry Plum execution block
-    const trackPoints = slabPositions.map((p) => new THREE.Vector3(p.x, p.y + 0.15, p.z));
-    const curve = new THREE.CatmullRomCurve3(trackPoints, false, 'centripetal', 0.25);
-    const tubeGeom = new THREE.TubeGeometry(curve, 64, 0.038, 8, false);
-    const tubeMat = new THREE.MeshStandardMaterial({
-      color: SCENE_COLORS.plumGlow,
-      roughness: 0.42,
-      metalness: 0.12,
-      emissive: new THREE.Color(SCENE_COLORS.plumAccent),
-      emissiveIntensity: 0.24,
-    });
-    geometriesToDispose.push(tubeGeom);
-    materialsToDispose.push(tubeMat);
+      const onPointerDown = (e: PointerEvent) => {
+        const rect = host.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
-    const connectorTube = new THREE.Mesh(tubeGeom, tubeMat);
-    stageGroup.add(connectorTube);
+        raycaster.setFromCamera(mouse, activeCamera);
+        const intersects = raycaster.intersectObjects(slabMeshes);
+        if (intersects.length > 0) {
+          const hit = intersects[0].object;
+          if (hit.userData && typeof hit.userData.stageId === 'number') {
+            setSelectedStageId(hit.userData.stageId);
+          }
+        }
+      };
+      host.addEventListener('pointerdown', onPointerDown);
 
-    const packetGeom = new THREE.BoxGeometry(0.22, 0.22, 0.22);
-    const packetMat = new THREE.MeshStandardMaterial({
-      color: SCENE_COLORS.plumAccent,
-      roughness: 0.30,
-      metalness: 0.15,
-      emissive: new THREE.Color(SCENE_COLORS.plumAccent),
-      emissiveIntensity: 0.32,
-    });
-    geometriesToDispose.push(packetGeom);
-    materialsToDispose.push(packetMat);
+      let targetOffsetX = 0;
+      let targetOffsetY = 0;
+      let currentOffsetX = 0;
+      let currentOffsetY = 0;
+      const onPointerMove = (e: MouseEvent) => {
+        const rect = host.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        targetOffsetX = nx * 0.45;
+        targetOffsetY = -ny * 0.25;
+      };
+      host.addEventListener('mousemove', onPointerMove);
 
-    const packetMesh = new THREE.Mesh(packetGeom, packetMat);
-    packetMesh.castShadow = true;
-    stageGroup.add(packetMesh);
+      let t = 0;
+      const clock = new THREE.Clock();
+      const currentCamBase = new THREE.Vector3().copy(targetCamPosRef.current);
+      const currentCamLook = new THREE.Vector3().copy(targetCamLookRef.current);
 
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let targetRotX = 0;
-    let targetRotY = 0;
-    let packetProgress = 0.0;
-    let cycleClock = 0;
-    let animId = 0;
-    let isVisible = true;
-    let needsRender = true;
-    let mountStart = performance.now();
+      const render = () => {
+        if (isPaused || isDisposed) {
+          animId = 0;
+          return;
+        }
+        animId = requestAnimationFrame(render);
 
-    restartCycleRef.current = () => {
-      cycleClock = 0;
-      packetProgress = 0;
-      mountStart = performance.now();
-      needsRender = true;
-    };
+        const delta = Math.min(clock.getDelta(), 0.1);
+        t += delta * 0.45;
 
-    const handlePointerMove = (e: PointerEvent) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      pointer.set(nx, ny);
+        currentCamBase.lerp(targetCamPosRef.current, 0.06);
+        currentCamLook.lerp(targetCamLookRef.current, 0.06);
+        currentOffsetX += (targetOffsetX - currentOffsetX) * 0.05;
+        currentOffsetY += (targetOffsetY - currentOffsetY) * 0.05;
 
-      if (!reducedMotion) {
-        targetRotY = THREE.MathUtils.clamp(nx * 0.045, -0.05, 0.05);
-        targetRotX = THREE.MathUtils.clamp(-ny * 0.03, -0.035, 0.035);
-      }
+        activeCamera.position.set(
+          currentCamBase.x + currentOffsetX,
+          currentCamBase.y + currentOffsetY,
+          currentCamBase.z
+        );
+        activeCamera.lookAt(currentCamLook);
 
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects([...slabMeshes, ...topPlates], false);
-      renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'default';
-    };
+        const currentStatus = approvalStatusRef.current;
+        if (gateArmMeshRef.current) {
+          const targetGateAngle = currentStatus === 'approved' ? Math.PI * 0.42 : 0;
+          gateArmMeshRef.current.rotation.z = THREE.MathUtils.lerp(
+            gateArmMeshRef.current.rotation.z,
+            targetGateAngle,
+            0.09
+          );
+        }
 
-    const handleClick = (e: MouseEvent) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.set(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1
+        if (packetMeshRef.current) {
+          let u = 0;
+          if (currentStatus === 'approved') {
+            u = (t * 0.42) % 1.0;
+          } else if (currentStatus === 'rejected') {
+            u = 0.51;
+          } else {
+            u = Math.min(0.54, (t * 0.32) % 0.62);
+          }
+          const pt = spline.getPoint(u);
+          packetMeshRef.current.position.copy(pt);
+          packetMeshRef.current.position.y += 0.08;
+        }
+
+        activeRenderer.render(activeScene, activeCamera);
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const wasPaused = isPaused;
+            isPaused = !entry.isIntersecting;
+            if (isPaused && animId) {
+              cancelAnimationFrame(animId);
+              animId = 0;
+            } else if (!isPaused && wasPaused && animId === 0 && !isDisposed) {
+              clock.getDelta();
+              render();
+            }
+          });
+        },
+        { threshold: 0.1 }
       );
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects([...slabMeshes, ...topPlates], false);
-      if (hits.length > 0) {
-        const hitStage = hits[0].object.userData.stageIndex;
-        if (typeof hitStage === 'number') {
-          setSelectedStage(hitStage);
-          needsRender = true;
+      observer.observe(host);
+
+      render();
+
+      const handleResize = () => {
+        if (!host || !camera || !renderer) return;
+        const w = host.clientWidth || 640;
+        const h = host.clientHeight || 380;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      };
+      window.addEventListener('resize', handleResize);
+
+      return () => {
+        isDisposed = true;
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = 0;
         }
-      }
-    };
+        window.removeEventListener('resize', handleResize);
+        host.removeEventListener('pointerdown', onPointerDown);
+        host.removeEventListener('mousemove', onPointerMove);
+        observer.disconnect();
+        activeRenderer.domElement.removeEventListener('webglcontextlost', onContextLost);
 
-    const handleResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || 640;
-      const h = container.clientHeight || 380;
-      const newAspect = w / h;
-      camera.left = (-frustumSize * newAspect) / 2;
-      camera.right = (frustumSize * newAspect) / 2;
-      camera.top = frustumSize / 2;
-      camera.bottom = -frustumSize / 2;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      needsRender = true;
-    };
-
-    const handleContextLost = (e: Event) => {
-      e.preventDefault();
-      setWebglReady(false);
-    };
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(container);
-
-    renderer.domElement.addEventListener('pointermove', handlePointerMove);
-    renderer.domElement.addEventListener('click', handleClick);
-    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
-    window.addEventListener('resize', handleResize);
-
-    let lastTime = performance.now();
-    let currentLookAtX = 0;
-    let currentLookAtY = -0.05;
-    let currentLookAtZ = 0;
-
-    const animate = (now: number) => {
-      animId = requestAnimationFrame(animate);
-      if (!isVisible) return;
-
-      const delta = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      const currentSelected = selectedStageRef.current;
-      const isApproved = approvedRef.current;
-      const activePreset = cameraPresetRef.current;
-
-      // Camera preset coordinates lerp
-      let targetCamX = 5.4;
-      let targetCamY = 5.1;
-      let targetCamZ = 7.0;
-      let targetLookAtX = slabPositions[currentSelected].x * 0.14;
-      let targetLookAtY = -0.05;
-      let targetLookAtZ = 0;
-
-      if (activePreset === 'overview') {
-        targetCamX = 0.1;
-        targetCamY = 8.5;
-        targetCamZ = 4.2;
-        targetLookAtX = 0;
-        targetLookAtY = 0;
-        targetLookAtZ = 0;
-      } else if (activePreset === 'gate') {
-        targetCamX = 2.4;
-        targetCamY = 3.6;
-        targetCamZ = 5.0;
-        targetLookAtX = slabPositions[2].x;
-        targetLookAtY = slabPositions[2].y;
-        targetLookAtZ = slabPositions[2].z;
-      }
-
-      const camLerp = reducedMotion ? 1 : 0.09;
-      camera.position.x += (targetCamX - camera.position.x) * camLerp;
-      camera.position.y += (targetCamY - camera.position.y) * camLerp;
-      camera.position.z += (targetCamZ - camera.position.z) * camLerp;
-
-      currentLookAtX += (targetLookAtX - currentLookAtX) * camLerp;
-      currentLookAtY += (targetLookAtY - currentLookAtY) * camLerp;
-      currentLookAtZ += (targetLookAtZ - currentLookAtZ) * camLerp;
-      camera.lookAt(currentLookAtX, currentLookAtY, currentLookAtZ);
-
-      // Smooth 3D entrance drop & active node lift
-      const loadElapsed = Math.min(1, (now - mountStart) / 720);
-      const loadEase = 1 - Math.pow(1 - loadElapsed, 3);
-
-      slabMeshes.forEach((slab, idx) => {
-        const isSel = idx === currentSelected;
-        const dropOffset = reducedMotion ? 0 : (1 - loadEase) * (0.42 + idx * 0.1);
-        const targetY = slab.userData.baseY + (isSel ? 0.12 : 0) + dropOffset;
-        slab.position.y += (targetY - slab.position.y) * (reducedMotion ? 1 : 0.16);
-
-        const slabMat = baseMaterials[idx];
-        if (idx === 3 && isApproved) {
-          slabMat.color.setHex(SCENE_COLORS.slabDoneBody);
-        } else if (idx === 2) {
-          slabMat.color.setHex(SCENE_COLORS.slabGateBody);
-        } else {
-          slabMat.color.setHex(SCENE_COLORS.slabBody);
+        disposableGeometries.forEach((g) => g.dispose());
+        slabMaterials.forEach((mat) => {
+          if (mat.map) {
+            mat.map.dispose();
+            mat.map = null;
+          }
+        });
+        disposableMaterials.forEach((m) => m.dispose());
+        if (grid) {
+          grid.geometry.dispose();
+          if (Array.isArray(grid.material)) {
+            grid.material.forEach((m) => m.dispose());
+          } else {
+            grid.material.dispose();
+          }
         }
-      });
+        slabMaterialsRef.current = [];
+        gateArmMeshRef.current = null;
+        packetMeshRef.current = null;
 
-      // Lift Mulberry Checkpoint Barrier Arm smoothly when authorized
-      const targetGateRot = isApproved ? -Math.PI / 2.1 : 0;
-      gateArmGroup.rotation.x += (targetGateRot - gateArmGroup.rotation.x) * (reducedMotion ? 1 : 0.15);
-      gateMat.color.setHex(isApproved ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumAccent);
-      gateMat.emissive.setHex(isApproved ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumAccent);
+        activeRenderer.forceContextLoss();
+        activeRenderer.dispose();
+        if (host.contains(activeRenderer.domElement)) {
+          host.removeChild(activeRenderer.domElement);
+        }
+      };
+    } catch {
+      setIsWebGlSupported(false);
+    }
+  }, [reducedMotion]);
 
-      // Luminous pulse ring breathing modulation
-      const pulseScale = isApproved ? 1.0 : 1.0 + Math.sin(now * 0.003) * 0.08;
-      pulseRingMesh.scale.set(pulseScale, pulseScale, 1);
-      pulseRingMat.color.setHex(isApproved ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumGlow);
-      pulseRingMat.opacity = isApproved ? 0.35 : 0.55 + Math.sin(now * 0.003) * 0.15;
+  // Update 3D slab CanvasTextures cleanly without tearing down WebGL context
+  useEffect(() => {
+    const materials = slabMaterialsRef.current;
+    if (!materials || materials.length === 0) return;
 
-      // Data pipeline execution block patrol -> holds at Gate 03 until approved -> commits to 04
-      if (reducedMotion) {
-        packetProgress = isApproved ? 1.0 : 0.61;
-      } else if (isApproved) {
-        packetProgress = Math.min(1.0, packetProgress + delta * 0.55);
-      } else {
-        cycleClock += delta;
-        const travelDur = 2.0;
-        const holdDur = 1.25;
-        const cyclePhase = cycleClock % (travelDur + holdDur);
-        packetProgress = cyclePhase <= travelDur ? (cyclePhase / travelDur) * 0.61 : 0.61;
+    const currentScenario = COCKPIT_SCENARIOS[activeScenarioId] || COCKPIT_SCENARIOS.proposal;
+    currentScenario.stages.forEach((st, idx) => {
+      const mat = materials[idx];
+      if (!mat) return;
+
+      const isGateSlab = idx === 3 || idx === 4;
+      const accentHex = isGateSlab ? '#6A4C75' : idx === 5 ? '#2A7258' : '#3E6356';
+      const dynamicStatus =
+        idx === 3 && approvalStatus === 'approved'
+          ? 'Approved'
+          : idx === 3 && approvalStatus === 'rejected'
+          ? 'Blocked'
+          : idx === 4 && approvalStatus === 'approved'
+          ? 'Signed'
+          : idx === 4 && approvalStatus === 'rejected'
+          ? 'Rejected'
+          : idx === 5 && approvalStatus === 'approved'
+          ? 'Executed'
+          : idx === 5 && approvalStatus === 'rejected'
+          ? 'Halted'
+          : st.latency;
+
+      const nextTex = drawSlabTexture(
+        st.code,
+        st.shortLabel,
+        st.system,
+        dynamicStatus,
+        accentHex,
+        idx === selectedStageId,
+        approvalStatus === 'approved' && idx === 5,
+        approvalStatus === 'rejected' && (isGateSlab || idx === 5)
+      );
+
+      if (mat.map) {
+        mat.map.dispose();
       }
-
-      const pt = curve.getPointAt(THREE.MathUtils.clamp(packetProgress, 0, 1));
-      packetMesh.position.set(pt.x, pt.y + 0.13, pt.z);
-      const doneState = isApproved && packetProgress >= 0.95;
-      packetMat.color.setHex(doneState ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumAccent);
-      packetMat.emissive.setHex(doneState ? SCENE_COLORS.jadeVerified : SCENE_COLORS.plumAccent);
-
-      stageGroup.rotation.x += (targetRotX - stageGroup.rotation.x) * 0.1;
-      stageGroup.rotation.y += (targetRotY - stageGroup.rotation.y) * 0.1;
-
-      if (needsRender || !reducedMotion) {
-        renderer.render(scene, camera);
-        needsRender = false;
-      }
-    };
-
-    animId = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      observer.disconnect();
-      window.removeEventListener('resize', handleResize);
-      renderer.domElement.removeEventListener('pointermove', handlePointerMove);
-      renderer.domElement.removeEventListener('click', handleClick);
-      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
-
-      while (activeTextures.length > 0) {
-        activeTextures.pop()?.dispose();
-      }
-      geometriesToDispose.forEach((g) => g.dispose());
-      materialsToDispose.forEach((m) => m.dispose());
-      renderer.dispose();
-      if (container.contains(renderer.domElement)) {
-        container.removeChild(renderer.domElement);
-      }
-    };
-  }, []);
-
-  const currentStage = scenario.stages[selectedStage] || scenario.stages[0];
-
-  const handleToggleFirewall = () => {
-    setFirewallApproved((prev) => {
-      const next = !prev;
-      setSelectedStage(next ? 3 : 2);
-      return next;
+      mat.map = nextTex;
+      mat.needsUpdate = true;
     });
+  }, [activeScenarioId, approvalStatus, selectedStageId]);
+
+  const applyCameraPreset = (preset: CameraPreset) => {
+    setCameraPreset(preset);
+    if (preset === 'isometric') {
+      targetCamPosRef.current.set(0, 3.8, 8.2);
+      targetCamLookRef.current.set(0, 0.35, 0);
+    } else if (preset === 'overview') {
+      targetCamPosRef.current.set(0, 8.4, 1.2);
+      targetCamLookRef.current.set(0, 0, 0);
+    } else if (preset === 'gate') {
+      targetCamPosRef.current.set(0.8, 1.8, 3.4);
+      targetCamLookRef.current.set(0.8, 0.3, -0.4);
+    }
   };
 
+  const selectedStage = scenario.stages[selectedStageId] || scenario.stages[3];
+  const showInteractiveDiagramFallback = !isWebGlSupported || reducedMotion;
+
   return (
-    <div className="paper-surface p-3 space-y-3 overflow-hidden">
-      {/* Architectural Studio Stage Container */}
-      <div className="rounded-[10px] overflow-hidden border border-border bg-[#16382C]">
-        {/* Stage Header Bar with breadcrumb and status */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/10 text-xs font-mono">
-          <div className="flex items-center gap-2 text-[#E6F1EC]">
-            <span
-              className={`inline-block w-2 h-2 rounded-full ${
-                firewallApproved ? 'bg-[#2A7258]' : 'bg-[#6A4C75]'
-              }`}
-            />
-            <span className="text-[#FCFDFA] font-medium truncate">{scenario.breadcrumb}</span>
+    <div
+      ref={containerRef}
+      className="w-full min-w-0 rounded-[16px] bg-surface-white border border-border-strong shadow-clay-card overflow-hidden flex flex-col"
+    >
+      {/* Cockpit Window Chrome Header */}
+      <div className="px-4 py-3 bg-surface-white border-b border-border flex flex-wrap items-center justify-between gap-3 select-none">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span className="w-2.5 h-2.5 rounded-full bg-border-strong" />
+            <span className="w-2.5 h-2.5 rounded-full bg-border-strong" />
+            <span className="w-2.5 h-2.5 rounded-full bg-border-strong" />
           </div>
-
-          <div className="flex items-center gap-3 tabular-nums text-[#A3C4B6]">
-            <span>1.8s avg</span>
-            <span aria-hidden="true" className="opacity-40">|</span>
-            <span className={firewallApproved ? 'text-[#2A7258] font-medium' : 'text-[#9D7AA8] font-medium'}>
-              {firewallApproved ? 'Gate approved' : 'Firewall holding'}
-            </span>
-          </div>
+          <span className="text-xs font-mono font-medium text-ink-muted truncate">
+            {scenario.breadcrumb}
+          </span>
         </div>
 
-        {/* Interactive 3D Canvas Viewport */}
-        <div className="relative h-[300px] sm:h-[340px] w-full touch-pan-y">
-          {webglReady ? (
-            <div
-              ref={mountRef}
-              className="w-full h-full"
-              role="img"
-              aria-label="Interactive 3D architectural workflow pipeline on deep pine drafting mat showing Inbound trigger, Agent, Approval Firewall Gate, and External dispatch"
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center p-5">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-xl">
-                {scenario.stages.map((st, idx) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setSelectedStage(st.id)}
-                    className={`p-3 rounded-[8px] border text-left transition-colors ${
-                      selectedStage === st.id
-                        ? 'bg-[#FCFDFA] border-primary text-ink'
-                        : 'bg-[#1D4536] border-white/10 text-[#FCFDFA]'
-                    }`}
-                  >
-                    <div className="text-[11px] font-mono opacity-75 mb-1">{st.code}</div>
-                    <div className="text-xs font-medium">{st.name}</div>
-                    <div className="text-[11px] opacity-75 mt-1">
-                      {idx === 2 && !firewallApproved ? 'Held' : st.latency}
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Interactive Camera Perspective Controls (Top-Left inside 3D stage) */}
-          <div className="absolute top-3 left-3 flex items-center gap-1 p-1 rounded-[8px] bg-[#1D4536]/90 border border-white/10 backdrop-blur-xs select-none">
-            <span className="text-[10px] font-mono text-[#A3C4B6] px-1.5 hidden sm:inline flex items-center gap-1">
-              <Eye className="w-3 h-3 text-[#A3C4B6]" strokeWidth={1.5} />
-              view:
-            </span>
-            {(['isometric', 'overview', 'gate'] as CameraPreset[]).map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setCameraPreset(preset)}
-                className={`px-2 py-0.5 rounded-[5px] text-[11px] font-mono capitalize transition-colors min-h-[26px] ${
-                  cameraPreset === preset
-                    ? 'bg-[#6A4C75] text-[#FCFDFA] font-medium shadow-xs'
-                    : 'text-[#A3C4B6] hover:text-[#FCFDFA]'
-                }`}
-                aria-label={`Switch camera view to ${preset}`}
-              >
-                {preset === 'gate' ? 'Gate focus' : preset}
-              </button>
-            ))}
-          </div>
-
-          {/* Scenario Selector (Top-Right inside 3D stage) */}
-          {onScenarioChange && (
-            <div className="hidden sm:flex items-center gap-1 absolute top-3 right-3 p-1 rounded-[8px] bg-[#1D4536]/90 border border-white/10 backdrop-blur-xs select-none">
-              {(Object.values(COCKPIT_SCENARIOS) as ScenarioSpec[]).map((sc) => (
-                <button
-                  key={sc.id}
-                  type="button"
-                  onClick={() => onScenarioChange(sc.id)}
-                  className={`px-2.5 py-1 rounded-[5px] text-[11px] font-mono transition-colors min-h-[28px] ${
-                    scenarioId === sc.id
-                      ? 'bg-primary text-[#FCFDFA] font-medium'
-                      : 'text-[#A3C4B6] hover:text-[#FCFDFA]'
-                  }`}
-                >
-                  {sc.id}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Quiet bottom hint */}
-          <div className="pointer-events-none absolute bottom-3 left-4 text-[11px] font-mono text-[#A3C4B6] select-none">
-            Click slab to inspect / Drag to tilt perspective
-          </div>
-        </div>
-      </div>
-
-      {/* DOM Inspector Strip below 3D stage */}
-      <div className="space-y-2.5">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {scenario.stages.map((stage) => {
-            const isSelected = selectedStage === stage.id;
+        {/* Scenario Switcher Tabs */}
+        <div
+          role="tablist"
+          aria-label="Workflow cockpit scenarios"
+          className="flex items-center gap-1 p-1 rounded-[8px] bg-surface-inset border border-border overflow-x-auto no-scrollbar max-w-full"
+        >
+          {SCENARIO_ORDER.map((id, idx) => {
+            const isSelected = activeScenarioId === id;
             return (
               <button
-                key={stage.id}
+                key={id}
+                ref={(el) => {
+                  scenarioTabRefs.current[idx] = el;
+                }}
+                id={`cockpit-tab-${id}`}
                 type="button"
-                onClick={() => setSelectedStage(stage.id)}
-                className={`flex items-center justify-between gap-2 px-3 py-2 rounded-[8px] border text-left transition-colors min-h-[44px] ${
+                role="tab"
+                tabIndex={isSelected ? 0 : -1}
+                aria-selected={isSelected}
+                aria-controls="cockpit-scenario-panel"
+                onClick={() => handleSelectScenario(id)}
+                onKeyDown={(e) => handleScenarioTabKeyDown(e, idx)}
+                className={`px-3 py-1.5 rounded-[6px] text-xs font-mono transition-colors min-h-[44px] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45 ${
                   isSelected
-                    ? 'bg-surface-panel border-primary/60 text-ink'
-                    : 'bg-surface-white border-border text-ink-muted hover:border-border-strong hover:text-ink'
+                    ? 'bg-surface-white text-ink font-medium shadow-clay-button-subtle border border-border'
+                    : 'text-ink-muted hover:text-ink border border-transparent'
                 }`}
               >
-                <span className="text-xs font-medium truncate">{stage.name}</span>
-                <span className="text-[11px] font-mono tabular-nums text-ink-light shrink-0">
-                  {stage.code}
-                </span>
+                {COCKPIT_SCENARIOS[id].label}
               </button>
             );
           })}
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-[10px] bg-surface-panel border border-border">
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-2 text-xs text-ink-muted">
-              <Terminal className="w-3.5 h-3.5 text-ink-light shrink-0" strokeWidth={1.5} />
-              <span className="font-medium text-ink">{currentStage.system}</span>
-              <span aria-hidden="true" className="text-border-strong opacity-40">|</span>
-              <span className="font-mono text-[11px] tabular-nums">{currentStage.latency}</span>
-            </div>
-            <pre className="font-mono text-[11px] sm:text-xs text-ink-muted overflow-x-auto no-scrollbar">
-              {currentStage.payload}
-            </pre>
+        {/* Camera Perspective Controls */}
+        {!showInteractiveDiagramFallback && (
+          <div className="hidden sm:flex items-center gap-1 text-xs font-mono">
+            <span className="text-ink-muted mr-1">Camera:</span>
+            {(['isometric', 'overview', 'gate'] as CameraPreset[]).map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => applyCameraPreset(preset)}
+                className={`px-2.5 py-1 rounded-[5px] capitalize transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45 ${
+                  cameraPreset === preset
+                    ? 'bg-[#F2EDF5] text-[#53395C] font-medium border border-[#DFD4E3]'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Tabpanel wrapping the 6-stage interactive view */}
+      <div
+        id="cockpit-scenario-panel"
+        role="tabpanel"
+        aria-labelledby={`cockpit-tab-${activeScenarioId}`}
+        className="flex flex-col min-w-0"
+      >
+        {/* Non-overlapping Responsive Stage Status Bar inside Dark Pine Frame */}
+        <div className="px-4 py-2.5 bg-[#16382C] border-b border-[#224E3E] flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[6px] bg-[#1D4536] border border-[#DFD4E3]/40 text-[#F2EDF5] font-medium min-w-0">
+            <ShieldAlert className="w-3.5 h-3.5 shrink-0 text-[#DFD4E3]" strokeWidth={1.5} />
+            <span className="truncate">{scenario.interceptLabel}</span>
           </div>
 
-          <div className="shrink-0">
-            <Button
-              type="button"
-              onClick={handleToggleFirewall}
-              variant={firewallApproved ? 'outline' : 'primary'}
-              size="md"
-              className="w-full sm:w-auto min-h-[44px]"
-            >
-              {firewallApproved ? (
-                <>
-                  <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
-                  <span>Reset gate</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />
-                  <span>Approve dispatch</span>
-                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
-                </>
-              )}
-            </Button>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] font-medium border shrink-0 ${
+              approvalStatus === 'approved'
+                ? 'bg-[#1D4536] text-[#E6F1EC] border-[#2A7258]'
+                : approvalStatus === 'rejected'
+                ? 'bg-[#53395C] text-[#FCFDFA] border-[#DFD4E3]/60'
+                : 'bg-[#6A4C75] text-[#FCFDFA] border-[#DFD4E3]/60'
+            }`}
+          >
+            {approvalStatus === 'approved' ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-[#E6F1EC]" strokeWidth={2} />
+                <span>Executed after approval</span>
+              </>
+            ) : approvalStatus === 'rejected' ? (
+              <>
+                <XCircle className="w-3.5 h-3.5 text-[#FCFDFA]" strokeWidth={1.5} />
+                <span>Blocked by human</span>
+              </>
+            ) : (
+              <>
+                <Clock className="w-3.5 h-3.5 text-[#FCFDFA]" strokeWidth={1.5} />
+                <span>Awaiting approval</span>
+              </>
+            )}
+          </span>
+        </div>
+
+        {/* 3D WebGL Drafting Canvas OR Fluid Architectural Diagram Fallback */}
+        <div className="relative w-full bg-[#16382C]">
+          {!showInteractiveDiagramFallback ? (
+            <div className="relative w-full h-[330px] sm:h-[370px] overflow-hidden">
+              <div
+                ref={canvasHostRef}
+                role="region"
+                aria-label="Interactive 6-stage 3D workflow pipeline"
+                className="w-full h-full cursor-pointer touch-pan-y"
+              />
+              <div className="pointer-events-none absolute bottom-3 left-4 text-[11px] font-mono text-[#D4E2DC] select-none">
+                Click any slab to inspect stage / Hover to tilt view
+              </div>
+            </div>
+          ) : (
+            <div className="w-full min-h-[360px] sm:min-h-[400px] p-4 sm:p-6 flex flex-col justify-between gap-4 bg-[#16382C] text-[#FCFDFA]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#D4E2DC]">
+                <span>
+                  {reducedMotion
+                    ? 'Reduced-motion architectural stage'
+                    : 'Static safe pipeline stage'}
+                </span>
+                <span>
+                  Barrier gate:{' '}
+                  {approvalStatus === 'approved'
+                    ? 'OPEN'
+                    : approvalStatus === 'rejected'
+                    ? 'LOCKED'
+                    : 'INTERCEPTING'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 my-auto">
+                {scenario.stages.map((st, idx) => {
+                  const isSelected = idx === selectedStageId;
+                  const isBlocked = approvalStatus === 'rejected' && idx === 5;
+                  return (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setSelectedStageId(idx)}
+                      className={`p-3 rounded-[10px] border text-left transition-colors min-h-[64px] min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2EDF5]/60 ${
+                        isSelected
+                          ? 'bg-[#224E3E] border-[#F2EDF5]'
+                          : st.isGate
+                          ? 'bg-[#53395C]/50 border-[#DFD4E3]/40'
+                          : 'bg-[#1D4536] border-[#2E5D4C]'
+                      } ${isBlocked ? 'opacity-50' : ''}`}
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#D4E2DC]">
+                        <span>{st.code}</span>
+                        <span className="truncate">{st.shortLabel}</span>
+                      </div>
+                      <div className="text-xs font-medium text-[#FCFDFA] truncate mt-1">
+                        {st.name}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 6 Sequential Stage Selector Cards */}
+        <div className="p-3 sm:p-4 bg-surface-white border-t border-border">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {scenario.stages.map((stage) => {
+              const isSelected = stage.id === selectedStageId;
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  onClick={() => setSelectedStageId(stage.id)}
+                  className={`p-2.5 rounded-[8px] border text-left transition-colors min-h-[54px] min-w-0 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45 ${
+                    isSelected
+                      ? 'bg-[#F2EDF5] border-[#6A4C75] text-ink'
+                      : 'bg-surface-white border-border hover:border-border-strong text-ink-muted'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[11px] font-mono">
+                    <span className={isSelected ? 'text-[#53395C] font-medium' : 'text-ink-muted'}>
+                      {stage.code}
+                    </span>
+                    <span className="text-[11px] text-ink-muted">{stage.latency}</span>
+                  </div>
+                  <div className="text-xs font-medium text-ink truncate mt-1">
+                    {stage.name}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {firewallApproved && (
-          <div className="flex items-center gap-2 text-xs text-sage-dark font-medium px-1">
-            <Check className="w-4 h-4 shrink-0" strokeWidth={1.5} />
-            <span>{scenario.approvalSummary}</span>
+        {/* Intercepted Payload Preview + Human Approval / Rejection Controls */}
+        <div className="p-4 sm:p-5 bg-surface-inset border-t border-border space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            {/* Formatted Readable JSON Payload Preview */}
+            <div className="md:col-span-5 min-w-0 rounded-[10px] bg-[#16382C] border border-[#224E3E] p-3.5 text-[#FCFDFA] space-y-2">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[#D4E2DC]">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <Lock className="w-3 h-3 text-[#DFD4E3] shrink-0" strokeWidth={1.5} />
+                  <span className="truncate">Intercepted payload</span>
+                </span>
+                <span className="shrink-0">{scenario.auditRecord}</span>
+              </div>
+              <pre className="text-xs font-mono text-[#E9EEEB] leading-relaxed overflow-x-auto">
+{JSON.stringify(displayedPayload, null, 2)}
+              </pre>
+            </div>
+
+            {/* Selected Stage Detail & Decision Outcome */}
+            <div className="md:col-span-7 min-w-0 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-ink-muted">
+                  <Terminal className="w-3.5 h-3.5 text-[#6A4C75] shrink-0" strokeWidth={1.5} />
+                  <span className="font-medium text-ink">
+                    Stage {selectedStage.code}: {selectedStage.name}
+                  </span>
+                  <span className="w-px h-3 bg-border-strong" aria-hidden="true" />
+                  <span>{selectedStage.system}</span>
+                </div>
+                <p className="text-xs text-ink-muted leading-relaxed font-mono break-words">
+                  {selectedStage.payload}
+                </p>
+
+                {approvalStatus === 'approved' && (
+                  <div className="p-2.5 rounded-[8px] bg-sage-light border border-sage-border text-xs font-mono text-ink flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-[#2A7258] shrink-0 mt-0.5" strokeWidth={2} />
+                    <span>{scenario.approvalSummary}</span>
+                  </div>
+                )}
+                {approvalStatus === 'rejected' && (
+                  <div className="p-2.5 rounded-[8px] bg-[#F2EDF5] border border-[#DFD4E3] text-xs font-mono text-[#53395C] flex items-start gap-2">
+                    <XCircle className="w-3.5 h-3.5 text-[#6A4C75] shrink-0 mt-0.5" strokeWidth={1.5} />
+                    <span>{scenario.rejectionSummary}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Human Decision Action Buttons */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {approvalStatus === 'pending' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleReject}
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] border border-border-strong bg-surface-white text-ink hover:bg-surface-panel text-xs sm:text-sm font-medium transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45"
+                    >
+                      <XCircle className="w-4 h-4 text-[#6A4C75]" strokeWidth={1.5} />
+                      <span>Reject action</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleApprove}
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[8px] bg-[#6A4C75] hover:bg-[#53395C] text-[#FCFDFA] text-xs sm:text-sm font-medium transition-colors shadow-clay-button min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45"
+                    >
+                      <ShieldCheck className="w-4 h-4" strokeWidth={1.5} />
+                      <span>Approve execution</span>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[8px] border border-border-strong bg-surface-white text-ink hover:bg-surface-panel text-xs sm:text-sm font-medium transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6A4C75]/45"
+                  >
+                    <RotateCcw className="w-4 h-4 text-ink-muted" strokeWidth={1.5} />
+                    <span>Reset cycle</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
